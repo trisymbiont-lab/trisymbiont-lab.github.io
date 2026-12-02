@@ -181,17 +181,16 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
 <section class="band panel" id="work" aria-labelledby="wh">
   <div class="wrap">
     <h2 id="wh">Projects</h2>
-    <p class="soft" style="margin-top:-12px">Every project, with an honest read on how far along it is. The bar follows one scale for all of them:</p>
     <ol class="scale" aria-label="Maturity scale">
       <li><b>Idea</b><span>Question and plan written down</span></li>
       <li><b>Pilot</b><span>Running code, first results</span></li>
       <li><b>Confirmed</b><span>Result holds on held-out data or seeds</span></li>
-      <li><b>Working paper</b><span>A paper draft exists, from rough draft to under review</span></li>
+      <li><b>Working paper</b><span>Drafted or under review</span></li>
       <li><b>Published</b><span>Peer-reviewed venue</span></li>
     </ol>
     <ul class="work" id="wk"></ul>
     <h2 id="explore" style="margin-top:56px">Explorations</h2>
-    <p class="soft" style="margin-top:-12px;margin-bottom:22px">Experiments we ran because the question was interesting. They don't have to become papers, and we post the failures alongside the fun results.</p>
+    <p class="soft" style="margin-top:-12px;margin-bottom:22px">Small experiments, including ones that gave mixed results.</p>
     <ul class="work" id="wx"></ul>
   </div>
 </section>
@@ -227,7 +226,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
 <section class="band panel" id="research" aria-labelledby="rh">
   <div class="wrap">
     <h2 id="rh">Four research directions</h2>
-    <p class="soft" style="margin-top:-12px;margin-bottom:28px">The coloured rings on each card show which of the three parts it combines.</p>
+    <p class="soft" style="margin-top:-12px;margin-bottom:28px">The ring colors match the three approaches in the introduction.</p>
     <div class="dirs" id="dirs"></div>
   </div>
 </section>
@@ -235,14 +234,14 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
 <section class="band principle" aria-labelledby="ph">
   <div class="wrap">
     <div>
-      <h2 id="ph">Claims sized to evidence</h2>
-      <p style="margin-top:18px;opacity:.85">Systems that mix learning, logic and causality are easy to oversell. We hold our own work to the standard we would want from anyone else's.</p>
+      <h2 id="ph">How we test our results</h2>
+      <p style="margin-top:18px;opacity:.85">The project notes describe what we tested, how we tested it, and where the result still needs checking.</p>
     </div>
     <div class="rules">
-      <div><b>Gates set in advance</b><span>Acceptance tests and stopping rules are fixed before results are seen.</span></div>
-      <div><b>Test data stays untouched</b><span>Held-out data is never used for search, selection or tuning.</span></div>
-      <div><b>Negative results reported</b><span>What failed is written up beside what worked, with the same detail.</span></div>
-      <div><b>Reproducible by default</b><span>Each result ships with the code, configuration and seeds that produce it.</span></div>
+      <div><b>Decide what counts as success</b><span>Set the acceptance tests and stopping rules before the run.</span></div>
+      <div><b>Set aside the final test data</b><span>Use separate data to choose and tune models.</span></div>
+      <div><b>Report failures</b><span>Describe where an approach broke down alongside the cases it handled.</span></div>
+      <div><b>Make runs reproducible</b><span>Record the code, settings, and random seeds.</span></div>
     </div>
   </div>
 </section>
@@ -258,13 +257,13 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
   <div class="wrap culture">
     <div>
       <h2 id="ch">Research culture</h2>
-      <p>Research is different now. With AI tools, an idea can be tested in an afternoon, and a pilot that used to take a semester can take a week. Many more experiments get run, and most of them won't become papers.</p>
-      <p>We want a group where trying things is fun, and where every honest result has somewhere to go.</p>
+      <p>Some projects start with a small question we can test in code. In feature crystallization, saving each training update let us see when a network learned to remember adjacent bits and when it learned to use them correctly.</p>
+      <p><a href="blog/feature-crystallization.html">Read the feature crystallization post</a></p>
     </div>
     <div class="tenets">
-      <div><b>Null results count</b><span>A careful experiment that didn't work shows the next person where not to dig. We write it up with the same care as one that did.</span></div>
-      <div><b>Small explorations are welcome</b><span>Not every idea has to become a paper. A quick experiment with a clear result can be shared as an <a href="#explore">exploration</a> and left there.</span></div>
-      <div><b>Peer review when it matters</b><span>When a result is strong enough to build on, we take it all the way: a full paper, held-out tests and outside review.</span></div>
+      <div><b>Describe the setup</b><span>Say what we changed and what happened so someone else can pick up the experiment.</span></div>
+      <div><b>Post early findings</b><span>We share short write-ups and partial results in <a href="#explore">Explorations</a>.</span></div>
+      <div><b>Develop a paper</b><span>For projects we take further, we run additional tests, write up the methods, and submit for peer review.</span></div>
     </div>
   </div>
 </section>
@@ -273,11 +272,11 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
   <div class="wrap">
     <div>
       <h2 id="jh">Work with us</h2>
-      <p>We welcome UCLA students who want to work where learning, logic and causal inference meet, whether your background is statistics, computer science, engineering or a scientific domain with hard causal questions.</p>
+      <p>We welcome UCLA students interested in machine learning, logic, or causal inference. Our projects also draw on engineering and the sciences.</p>
     </div>
     <div>
-      <p><b>Students.</b> Email <a href="mailto:koconnor92@ucla.edu">koconnor92@ucla.edu</a> with a few lines on what you would like to work on and which direction it fits.</p>
-      <p><b>Collaborators.</b> We are looking for partners with high-stakes data where knowing an intervention's effect matters, such as clinical records, disaster risk and policy.</p>
+      <p><b>Students.</b> Email <a href="mailto:koconnor92@ucla.edu">koconnor92@ucla.edu</a> with a few lines about a question or project you’d like to work on.</p>
+      <p><b>Collaborators.</b> We’re interested in collaborating on problems in health care, disaster risk, and policy where the effect of an intervention matters.</p>
       <div class="cta" style="margin-top:8px"><a class="btn solid" href="mailto:koconnor92@ucla.edu">Email the group</a><a class="btn" href="#people">Meet the team</a></div>
     </div>
   </div>
@@ -301,23 +300,22 @@ const esc = t => String(t).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">"
 
 const dirs = [
   {t:"Interpretable causal logic models", lead:"Kevin O'Connor", u:"nsc",
-   d:"Differentiable logic networks that estimate who benefits from a treatment, and explain why in rules a person can read.",
-   w:["Causal Neural Reasoning Networks: neurosymbolic estimates of treatment effects, evaluated on IHDP and ACIC 2018",
-      "Temporal extensions that learn treatment effects over time with differentiable Łukasiewicz logic",
-      "Certified contrast explanations: proving which parts of a fitted treatment-effect model can be deleted without changing its estimated effect"]},
+   d:"We use differentiable logic networks to estimate how treatment effects vary and to see which conditions the fitted model uses.",
+   w:["In Causal Neural Reasoning Networks, we measure how consistently the same rule conditions appear across fits. In certified contrast explanations, we prove which parts of a fitted circuit can be removed while preserving the estimated effect.",
+      "Temporal extensions that learn treatment effects over time with differentiable Łukasiewicz logic"]},
   {t:"Programmable, verifiable neural systems", lead:"Kevin O'Connor", u:"ns",
    d:"Neural weights written as typed programs, so a network's behaviour can be specified, inspected, edited and checked.",
-   w:["WSPL, the Weight Space Programming Language: models write typed programs that compile exactly into neural weights, instead of writing the weights as raw numbers",
-      "In a simulated workcell, a trained program writer completed <span class=\"fig-n\">210 of 224</span> missions on new scenes, and <span class=\"fig-n\">88 of 96</span> missions larger than any seen in training",
+   w:["WSPL compiles typed programs into neural network weights",
+      "In a simulated workcell, a model trained to plan robot tasks completed <span class=\"fig-n\">210 of 224</span> missions on new scenes, and <span class=\"fig-n\">88 of 96</span> missions larger than any seen in training",
       "Programming transformer attention and runtime state, and certifying the exact logic circuits that form during training"]},
   {t:"Agents that learn and reason symbolically", lead:"Kevin O'Connor and Mohammad Askari", u:"nsc",
-   d:"Agents that keep what they learn as verified programs, and work like scientists: hypothesise, run an experiment, revise.",
-   w:["Causal Reasoning Agent: an agent that works with any LLM, plans with epistemic logic and keeps symbolic memory",
-      "Robots that acquire, verify and keep symbolic routines, with no neural network in high-level control"]},
+   d:"We build agents that record hypotheses, use the results of tests to revise their plans, and store learned routines as programs.",
+   w:["The Causal Reasoning Agent tracks which hypotheses still fit the observations",
+      "Robots learn routines from demonstrations and check them before reuse"]},
   {t:"Reliable decisions in high-stakes domains", lead:"Mohammad Askari and Mincheol Daniel Song", u:"ns",
-   d:"Models that know when they don't know, applied where mistakes are costly: healthcare and natural hazards.",
-   w:["Confidence estimated from an agent's own trajectory lets clinical text-to-SQL agents hold back uncertain answers; accuracy of the answers given rose from <span class=\"fig-n\">54% to 69%</span>",
-      "Stating a proper scoring rule in the prompt sharply reduced LLM overconfidence on multiple-choice QA",
+   d:"We study when a clinical agent should hold back an answer and how to estimate losses from natural hazards.",
+   w:["On EHRSQL, accuracy among answers the agent gave rose from <span class=\"fig-n\">54% to 69%</span> as the share of questions answered fell from 84% to 55%",
+      "Stating the logarithmic scoring rule in the prompt reduced overconfidence on MMLU and MMLU-Pro",
       "Regional loss models for hurricanes and earthquakes, from building inventories to expected losses"]}
 ];
 document.getElementById("dirs").innerHTML = dirs.map((d,i) => `
@@ -362,31 +360,31 @@ const DIRS = ["Causal logic models","Programmable neural systems","Symbolic agen
 const projects = [
   {t:"Knowing when a clinical agent should not answer", ai:"summaries/clinical-agent.html", who:"Mincheol Daniel Song, with Joshua Ward, Jake Jung and Guang Cheng", stage:5, dir:[3], pic:"sql",
    edited:"2026-12-02",
-   d:"A text-to-SQL agent answers questions by querying patient records. We estimate from the agent's own trajectory whether its answer is right, and let it hold back when it probably isn't. On EHRSQL, accuracy of the answers it gave rose from 54% to 69%.",
+   d:"We use the queries a clinical agent writes and the results they return to decide when it should withhold an answer. On EHRSQL, accuracy among answers given rose from 54% to 69%, and the share of questions answered fell from 84% to 55%.",
    links:[["Paper","https://arxiv.org/abs/2610.04156"]]},
   {t:"Causal Neural Reasoning Networks", ai:"summaries/cnrn.html", who:"Kevin O'Connor", stage:4, dir:[0], pic:"cnrn",
    edited:"2026-12-02",
-   d:"Differentiable logic networks that estimate individual treatment effects and expose the rules behind them. Evaluated on IHDP and ACIC 2018, with a full reproduction package.",
+   d:"We fit differentiable logic networks to estimate individual treatment effects. On IHDP and ACIC 2018, we evaluate their estimates and inspect the learned rules. Across repeated IHDP fits, we check how often the same conditions appear. See also certified contrast explanations, which studies how far a fitted circuit can be simplified.",
    links:[["Code","https://github.com/k-oconnor/CNRN"]], soon:"Paper soon"},
   {t:"Proper scoring rules against LLM overconfidence", ai:"summaries/llm-confidence-scoring.html", who:"Mohammad Askari", stage:4, dir:[3], pic:"calib",
    edited:"2026-12-02",
-   d:"Telling a model it will be scored by the log rule sharply cut overconfidence on MMLU and MMLU-Pro, at little cost in accuracy. The benefit did not carry over to open-ended factual QA.",
+   d:"Telling a model it would be scored by the logarithmic scoring rule reduced overconfidence on MMLU and MMLU-Pro, with little change in accuracy. An exploratory run on open-ended questions from SimpleQA did not show the same improvement.",
    links:[["Report","https://github.com/mhmdaskari/llm-confidence-scoring"]]},
   {t:"Certified contrast explanations", ai:"summaries/certified-contrasts.html", featured:true, who:"Kevin O'Connor", stage:4, dir:[0], pic:"cert",
    edited:"2026-12-02",
-   d:"Treatment-effect models built from sparse logic circuits plus a few symbolic refinements, with a certificate that proves which parts of a fitted model can be deleted without changing its estimated treatment effect anywhere in the input domain. Across 30 IHDP simulations the certificate removed a median 77.4% of base-circuit nodes with zero certified change to the effect. In the International Stroke Trial, the model estimated a 1.55-point aspirin risk reduction against a randomized estimate of 1.99 points.",
+   d:"When a part of a model contributes equally to the treated and untreated predictions, removing it leaves their difference unchanged. After ordinary circuit simplification, this approach removed a median of 77.4% of the remaining nodes across 30 IHDP simulations. The certificate proves that the fitted treatment effect stays the same throughout the input domain. In the International Stroke Trial, the model estimated that aspirin lowered the six-month risk of death or dependency by 1.55 percentage points, compared with 1.99 points in the randomized comparison.",
    links:[["Notes","notes/certified-contrasts.html"],["Code","https://github.com/trisymbiont-lab/certified-contrasts"]], soon:"Paper soon"},
   {t:"Causal predicate invention", ai:"summaries/causal-predicate-invention.html", who:"Kevin O'Connor", explore:"Fun result", dir:[0], pic:"cpi",
    edited:"2026-12-02",
-   d:"When a compact logic model of a treatment effect misses something, search what it fails to explain for the missing building block, then add it to the model. On untouched synthetic seeds it recovered the withheld term in 10 of 10, with a 44-parameter model. The main line of this work continues as certified contrast explanations.",
+   d:"We searched a fitted treatment-effect model’s errors for a missing rule. In a synthetic experiment designed with one rule withheld, the 44-parameter model recovered it in all 10 held-out runs. We used the same idea to refine the models in certified contrast explanations.",
    links:[]},
   {t:"WSPL: a Weight Space Programming Language", ai:"summaries/wspl.html", who:"Kevin O'Connor, Mohammad Askari and Mincheol Daniel Song", stage:3, dir:[1], pic:"wspl",
    edited:"2026-12-02",
-   d:"Weight-space programming needs a weight-space programming language. Instead of writing raw numbers, a model writes a short typed program and a compiler turns it into exact neural weights, so anyone can read what a network was meant to compute. In a simulated workcell, a small model trained to write task programs in it completed 210 of 224 missions on new scenes.",
+   d:"WSPL compiles typed programs into neural network weights. The source program shows what the resulting network is meant to compute. In a simulated workcell, a trained planner used networks built with WSPL to complete 210 of 224 pick-and-place missions on new scenes.",
    links:[["Blog post","blog/wspl.html"],["Sparks replications","blog/wspl-sparks.html"],["Code","https://github.com/k-oconnor/WSPL"]]},
   {t:"Gravemind", ai:"summaries/gravemind.html", who:"Kevin O'Connor", stage:2, dir:[1,0], img:"images/gravemind.jpg",
    edited:"2026-12-02",
-   d:"A 96.6M-parameter language model built from 1,536 small neural blocks, with learned sparse routing and repeated passes through a shared workspace. The goal is knowledge learned through experience, checked by intervention and composed into reasoning. In an earlier 9.84M version, two passes beat one and four at matched training.",
+   d:"A 96.6M-parameter language model built from 1,536 small neural blocks, with learned sparse routing and repeated passes through a shared workspace. We’re studying what individual blocks learn and whether those computations can be reused. In a 9.84M-parameter version, two passes gave lower validation loss than one or four at the same training budget.",
    links:[["Code","https://github.com/k-oconnor/Gravemind"]]},
   {t:"Feature crystallization", ai:"summaries/feature-crystallization.html", who:"Kevin O'Connor and Ethan Young", explore:"Fun result", dir:[1], pic:"rule30",
    edited:"2026-12-02",
@@ -394,23 +392,23 @@ const projects = [
    links:[["Blog post","blog/feature-crystallization.html"],["Code","https://github.com/k-oconnor/feature-crystalization"]]},
   {t:"Attention-space programming", ai:"summaries/attention-space-programming.html", who:"Kevin O'Connor", explore:"Ongoing", dir:[1], pic:"asp",
    edited:"2026-12-02",
-   d:"Explicit programs for what a transformer may attend to and remember: access rules, scoped interventions and memory that can be revoked. Checked on a frozen 135M-parameter model.",
+   d:"We test what happens when a transformer loses access to information it has already cached. In checks on a frozen 135M-parameter model, recomputing the affected cache entries removed dependence on the protected token.",
    links:[["Code","https://github.com/k-oconnor/ASP"]]},
   {t:"Linear temporal attention", ai:"summaries/linear-temporal-attention.html", who:"Kevin O'Connor", stage:4, dir:[1], pic:"rbl",
    edited:"2026-12-02",
-   d:"Attention heads typed by temporal-logic operator: each head is Yesterday, Since or Eventually, so its learned parameters say exactly where and how sharply it attends. Trained on 5 GB of Project Gutenberg text, a model built only from typed heads reached 6.81 bits per token, against 7.23 for a matched standard transformer. On early sepsis prediction it nearly matches a standard transformer (AUROC 0.723 against 0.728).",
+   d:"We give each attention head a temporal role from logic, such as Yesterday, Since, or Eventually, then let it learn where and how sharply to attend. Trained on 5 GB of Project Gutenberg text, a model built only from typed heads reached 6.81 bits per token, against 7.23 for a matched standard transformer. On the early sepsis prediction benchmark, AUROC was 0.723 for the typed-head model and 0.728 for the standard transformer.",
    links:[], soon:"Paper soon"},
   {t:"Neural-to-logic transfer", ai:"summaries/tntst.html", who:"Kevin O'Connor", stage:3, dir:[1], pic:"ntst",
    edited:"2026-12-02",
-   d:"Distill a trained transformer into explicit temporal-logic programs, using only the transformer's own predictions as labels. From three teachers, the extracted programs recovered all eight target rules in 26 logic nodes, and made no errors on sequences longer than any seen in training, where the transformer itself was wrong 10.9% of the time. The student corrects its teacher. The logical atoms and grammar were supplied.",
+   d:"We fit temporal-logic formulas to the predictions of three transformers, using a supplied grammar. The formulas recovered all eight target rules. On sequences longer than those seen in training, the formulas made zero errors and the transformers averaged 10.9% balanced error.",
    links:[["Notes","notes/tntst.html"],["Code","https://github.com/trisymbiont-lab/tntst"]], soon:"Paper soon"},
   {t:"Causal Reasoning Agent", ai:"summaries/causal-reasoning-agent.html", who:"Mohammad Askari and Kevin O'Connor, with Helen Yuan and Kevin Nam", stage:2, dir:[2], pic:"agent",
    edited:"2026-12-02",
-   d:"An agent that works like a scientist with any LLM: hypothesise, instrument, run, analyse, revise. It plans with epistemic logic and keeps symbolic memory.",
+   d:"An agent framework that keeps track of hypotheses and revises them after each test. In a repeated Prisoner’s Dilemma demo, the agent drops candidate strategies as the opponent makes moves those strategies would not predict.",
    links:[["Code","https://github.com/k-oconnor/causal_reasoning_agent"]]},
   {t:"Robots that keep what they learn", ai:"summaries/robots-that-keep-what-they-learn.html", who:"Kevin O'Connor", explore:"Mixed results", dir:[2], pic:"robot",
    edited:"2026-12-02",
-   d:"Robots acquire symbolic routines from demonstrations, verify them and keep them, with no neural network in high-level control. Early results are mixed and reported in full.",
+   d:"We turn demonstrations into symbolic routines and check them before the robot can use them again. Early results are mixed.",
    links:[], soon:"Write-up soon"}
 ];
 
