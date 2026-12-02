@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WSPL Sparks replications</title>
+<meta name="description" content="Repeating Sparks of Weight-Space Programming with a weight-space programming language. Trisymbiont Lab, UCLA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  work: a lab research post, careful and readable, every number kept
+   IDEA   the lab site's own pages: same slate ground and ring colours, set for long reading
+   PICTURE the post's live figures (repair chart, mission replay, baselines) plus a drawn pipeline
+   COLOUR slate #28323b; cyan = WSPL / Qwen series, orange = Python series, coral = failures, yellow = open items
+   TYPE   Libre Franklin 800 for headings and UI, Source Serif 4 for body text
+   LAYOUT top bar back to the lab; title block; one row of section links; 700px text column, figures and tables up to 980px */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#28323b;--panel:#222a32;--ink:#f3eee6;--soft:#b3bdc5;--rule:#3f4b56;--teal:#5cc3d6;--claret:#f2766b;--sym:#f7c94f;--band:#ee9d42}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:110px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17.5px/1.68 "Source Serif 4",Georgia,serif;overflow-x:clip}
+a{color:var(--teal);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:4px}
+.ui,h1,h2,h3,nav,table,figure,.meta,.setup,aside,.draft,footer{font-family:"Libre Franklin",system-ui,sans-serif}
+.top{display:flex;align-items:center;gap:12px;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule)}
+.top a{color:var(--ink);text-decoration:none;font-weight:800;display:flex;align-items:center;gap:10px}
+.top img{width:30px;height:30px;border-radius:7px}
+.top span{margin-left:auto;font-size:14px;color:var(--soft)}
+.col{max-width:700px;margin:0 auto;padding:0 max(4vw,16px)}
+.wide{max-width:980px;margin-left:auto;margin-right:auto}
+header.col{padding-top:clamp(32px,6vw,72px);padding-bottom:20px}
+.draft{display:inline-block;background:var(--sym);color:#1f262d;font-size:13.5px;font-weight:600;padding:4px 12px;border-radius:999px;margin-bottom:18px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 16px;text-wrap:balance}
+.meta{font-size:15.5px;color:var(--soft)}
+.meta b{color:var(--ink);font-weight:600}
+.dates{font-size:14.5px}
+nav.toc{position:sticky;top:0;z-index:4;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-block:1px solid var(--rule);margin:18px 0 8px}
+nav.toc .scroll{display:flex;gap:4px 18px;overflow-x:auto;padding:10px max(4vw,16px);max-width:980px;margin:0 auto;font-size:14px;scrollbar-width:thin}
+nav.toc a{flex:none;color:var(--soft);text-decoration:none;padding:4px 0;white-space:nowrap}
+nav.toc a:hover{color:var(--ink)}
+main{padding-bottom:80px}
+h2{font-size:clamp(25px,3vw,31px);line-height:1.12;letter-spacing:-.015em;font-weight:800;margin:56px 0 14px;text-wrap:balance}
+h3{font-size:20px;line-height:1.25;font-weight:700;margin:36px 0 8px;color:var(--teal)}
+p{margin:14px 0}
+strong{font-weight:600;color:#fff}
+ul{padding-left:22px}
+li{margin:6px 0}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.84em;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:14px;line-height:1.5}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;margin:18px 0;font-size:14.5px;line-height:1.4;width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:7px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--soft)}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.setup{font-weight:700;font-size:15px;margin:26px 0 -6px;color:var(--soft)}
+.setup+ul{font-family:"Libre Franklin",system-ui,sans-serif;font-size:15px;line-height:1.55;color:var(--soft);border-left:3px solid var(--rule);padding-left:20px;list-style:none}
+.setup+ul li{margin:7px 0}
+aside.todo{border:1px dashed var(--sym);border-radius:10px;padding:12px 16px;margin:22px 0;font-size:15px;line-height:1.55;color:var(--soft)}
+aside.todo b,mark.todo-i{color:var(--sym)}
+mark.todo-i{background:none;font-family:"Libre Franklin",sans-serif;font-size:.9em;border-bottom:1px dashed var(--sym)}
+/* figures from the draft, recoloured to the lab palette */
+.viz-root{color-scheme:dark;--surface-1:#222a32;--plane:#1b2229;--text-primary:#f3eee6;--text-secondary:#c3cbd1;--muted:#8d98a1;--grid:#36424c;--axis:#4f5d69;--border:rgba(255,255,255,.08);--series-1:#5cc3d6;--series-2:#ee9d42;--deemph:#6b7883;--good:#5bb870;--critical:#f2766b;--serious:#f7c94f;font-family:"Libre Franklin",system-ui,sans-serif;color:var(--text-primary);background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin:30px 0}
+@media(min-width:1040px){figure.viz-root,figure.pipe{margin-left:-140px;margin-right:-140px}}
+figure.pipe{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;margin:30px 0}
+.pipe figcaption{font-size:15px;line-height:1.45;margin:0 0 16px}
+.pipe figcaption b{font-weight:600}
+.lane{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;row-gap:10px}
+.lane>span{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:14px;font-weight:600;line-height:1.25;padding:10px 8px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);min-width:96px}
+.lane small{display:block;font-weight:400;color:var(--soft);font-size:12.5px;margin-top:3px}
+.lane .m{border-color:var(--teal);color:var(--teal)}
+.lane .code{font-family:Consolas,"Cascadia Mono",monospace;font-weight:400}
+.lane .out{background:var(--band);color:#1f262d;border-color:var(--band)}
+.lane>i{flex:0 0 22px;align-self:center;height:2px;background:var(--soft);position:relative}
+.lane>i::after{content:"";position:absolute;right:0;top:-4px;border:5px solid transparent;border-left:7px solid var(--soft);border-right:0}
+.join{display:flex;justify-content:flex-end;padding-right:9%;height:34px}
+.join span{border-left:2px dashed var(--band);padding-left:8px;font-size:12.5px;color:var(--band);display:flex;align-items:center}
+@media(max-width:640px){.lane{flex-direction:column}.lane>i{flex:0 0 14px;width:2px;height:14px;align-self:center}.lane>i::after{right:-4px;top:auto;bottom:-2px;border:5px solid transparent;border-top:7px solid var(--soft);border-bottom:0}.join{justify-content:center;padding:0}}
+footer{border-top:1px solid var(--rule);padding:24px max(5vw,16px);font-size:14.5px;color:var(--soft);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+footer a{color:var(--ink)}
+@media(max-width:600px){body{font-size:17px}table{font-size:13px}th,td{padding:6px 5px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="top"><a href="../index.html"><img src="../images/logo-96.png" alt="">Trisymbiont Lab</a><span>Research post</span></div>
+
+<header class="col">
+  <div class="draft">Draft</div>
+  <h1>Repeating Sparks of Weight-Space Programming with a weight-space programming language</h1>
+  <div class="meta"><b>Kevin O&#x27;Connor, Mohammad Askari, Mincheol Daniel Song, Guang Cheng</b><br>Trisymbiont Lab, UCLA<br><span class="dates">First drafted December 2, 2026 · Last updated December 2, 2026</span></div>
+</header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll"><a href="#s1">TL;DR</a><a href="#s2">Why repeat Sparks?</a><a href="#s3">Replaying the released networks</a><a href="#s4">Breakout from scratch</a><a href="#s5">Repairing a stuck car</a><a href="#s6">Transforming diffusion models</a><a href="#s7">Writing a Go network</a><a href="#s8">Repairing small circuits</a><a href="#s9">What this does and does not show</a><a href="#s10">What comes next</a></div></nav>
+
+<main class="col">
+<h2 id="s1">1. TL;DR</h2>
+<p><strong>Weight-space programming needs a weight-space programming language.</strong> MIT CSAIL's <a href="https://www.alphaxiv.org/abs/2611.weight-space-programming">Sparks of Weight-Space Programming</a> showed that GPT-6 Astra can write a working neural network as raw numbers. We wanted to know what changes when it can write the same network in a language instead, so we repeated their experiments with WSPL, the Weight Space Programming Language.</p>
+<p>We first replayed the networks they released. Their Breakout policy scored 511.8 in our evaluator against their reported 517.4, their Kinetix car repair succeeded in 1,024 of 1,024 episodes where the original controller succeeded in none, and five of their six Go head-to-head win rates came within 1.7 percentage points.</p>
+<p>We then gave fresh Astra sessions the same tasks with and without WSPL, three sessions per interface. <strong>WSPL matched direct weight editing on every task we tried.</strong> Its Breakout policies averaged 391.7 against 370.5, every Kinetix and circuit repair succeeded in both arms, and its Go networks won 40.5% of games against 32.2%, a gap that comes almost entirely from one strong WSPL session. With three sessions per arm, none of these differences is a measured advantage.</p>
+<p>What we can say is narrower and still useful. A frontier model can write, repair and transform real networks through a typed language without losing anything, the programs it writes are often much shorter, and every result is replayable from the program that produced it.</p>
+<h2 id="s2">2. Why repeat Sparks?</h2>
+<p>Sparks asked Astra to write weights directly, in a compact edit language of literal assignments. That is the weight-space equivalent of machine code: it works, but the reasoning that produced the numbers is gone once the numbers exist.</p>
+<p>WSPL keeps that reasoning. A program can use loops, slices, named constants, exact arithmetic and references to the parent network, and a compiler turns it into the same kind of tensor Sparks produced. If writing weights through a language costs the model nothing, then everything a language gives us comes for free: source we can read, edits we can diff, and checks we can run.</p>
+<p>So the question for each experiment is simple. Given the same model, the same task and the same information, does writing in WSPL do as well as writing the numbers directly?</p>
+<p>We followed three rules throughout.</p>
+<ul><li>Replay before comparing. Each released artifact was first rerun in our own evaluator, so a later difference cannot come from a broken harness.</li><li>Match the arms. Both interfaces got the same model (GPT-6 Astra at its highest reasoning setting), the same task text, the same network, the same budget and no score feedback. Each session was fresh and its reply was kept whether it worked or not.</li><li>Count what the language actually did. Having WSPL available is not the same as using its features, so we record which constructs each program used.</li></ul>
+<h2 id="s3">3. Replaying the released networks</h2>
+<p>Before writing anything new, we ran the networks Sparks released through our own evaluators.</p>
+<div class="scroll"><table><thead><tr><th>Experiment</th><th>Released network</th><th>What we measured</th><th class=n>Sparks reported</th><th class=n>Our replay</th></tr></thead><tbody><tr><td>Breakout (MinAtar)</td><td>Astra-written policy</td><td>Mean return, 1,000 episodes</td><td class=n>517.4</td><td class=n>511.8</td></tr><tr><td>Kinetix car</td><td>Original controller</td><td>Successful episodes</td><td class=n>stalls</td><td class=n>0 of 1,024</td></tr><tr><td>Kinetix car</td><td>Astra's repair</td><td>Successful episodes</td><td class=n>succeeds</td><td class=n>1,024 of 1,024</td></tr><tr><td>Go 9x9</td><td>Zero-feedback policy</td><td>Mean win rate against three PPO opponents</td><td class=n>35.0%</td><td class=n>34.9%</td></tr><tr><td>Go 9x9</td><td>50-feedback-pass policy</td><td>Mean win rate against three PPO opponents</td><td class=n>74.2%</td><td class=n>75.5%</td></tr><tr><td>Diffusion</td><td>Three shape denoisers</td><td>Shapes generated</td><td class=n>triangles, squares, circles</td><td class=n>triangles, squares, circles</td></tr></tbody></table></div>
+<p class="setup">Setup</p>
+<ul><li>Breakout: their 600-32-32-6 tanh network, MinAtar 1.0.15, sticky actions 0.1, sampled actions, 10,000-step limit. A uniform zero-weight control scored 0.55</li><li>Kinetix: one fixed level and start state, 1,024 episodes per policy with paired action seeds</li><li>Go: 2,000 games per pairing, balanced by color, against the three released same-size PPO opponents, using a pinned PGX implementation</li><li>Diffusion: 1,024 images per denoiser from a sampler we rebuilt from their description, checked by eye on the first 64 unfiltered samples</li><li>Their evaluator code, random number procedures and some dependencies were not released, so these are statistical replications, not bitwise reproductions</li></ul>
+<p>The replays agree. The one gap worth naming is a single Go pairing, where the 50-pass policy won 82.2% against one opponent in our evaluator and 78.6% in theirs, outside our 95% interval. Every other Go pairing was within 1.7 points.</p>
+<h2 id="s4">4. Breakout from scratch</h2>
+<p>Sparks' headline experiment asks Astra to write all 20,486 weights of a Breakout policy in one reply, with no training and no feedback. We first repeated it as published: three fresh sessions wrote policies scoring 484.8, 541.8 and 510.0, a mean of 512.2, close to their 517.4.</p>
+<p>We then ran a matched comparison on the same network: three sessions writing native edits and three writing WSPL.</p>
+<p><strong>The WSPL policies averaged 391.7 and the native policies 370.5, with a spread of about 120 points within each arm.</strong></p>
+<div class="scroll"><table><thead><tr><th>Session</th><th class=n>Native edits</th><th class=n>WSPL</th></tr></thead><tbody><tr><td>1</td><td class=n>498.4</td><td class=n>524.6</td></tr><tr><td>2</td><td class=n>260.4</td><td class=n>374.5</td></tr><tr><td>3</td><td class=n>352.8</td><td class=n>276.0</td></tr><tr><td>Mean</td><td class=n>370.5</td><td class=n>391.7</td></tr></tbody></table></div>
+<p class="setup">Setup</p>
+<ul><li>Network: the original 600-32-32-6 tanh policy, zero-initialized, 20,486 parameters, the same deployed evaluator for all six</li><li>Authors: six fresh Astra sessions, one reply each, no tools, feedback or retries. All six replies were valid</li><li>Evaluation: 1,000 episodes per policy with shared seeds</li><li>Criterion, set in advance: native mean at least 100, every WSPL policy usable, and WSPL at least 90% of native. All three held</li></ul>
+<p>Both arms scored lower than the first screen. The shared prompt and evaluation seeds changed between the two screens, so we cannot say which change caused it.</p>
+<p>What the language did is the interesting part. All three WSPL sessions used construction loops, 136 to 142 iterations each, to fill spatially patterned weight blocks, and wrote exact arithmetic for the constants. Their stored programs were 56% shorter than the native ones, and the sessions used about 20% fewer output tokens. The loops run once, when the weights are built. The deployed network is an ordinary fixed network either way.</p>
+<h2 id="s5">5. Repairing a stuck car</h2>
+<p>In Sparks' Kinetix experiment, a trained controller drives a car that stalls before its goal, and Astra repairs it by editing weights. The original controller fails every episode.</p>
+<p><strong>Every repair worked: all six fresh sessions, three per interface, produced a controller that succeeded in 1,024 of 1,024 episodes.</strong></p>
+<div class="scroll"><table><thead><tr><th>Controller</th><th class=n>Successful episodes</th><th class=n>Weights changed</th><th class=n>Output tokens</th></tr></thead><tbody><tr><td>Original controller</td><td class=n>0 / 1,024</td><td class=n>0</td><td class=n></td></tr><tr><td>Native, session 1</td><td class=n>1,024 / 1,024</td><td class=n>3,820</td><td class=n>8,701</td></tr><tr><td>Native, session 2</td><td class=n>1,024 / 1,024</td><td class=n>3,557</td><td class=n>10,466</td></tr><tr><td>Native, session 3</td><td class=n>1,024 / 1,024</td><td class=n>19,151</td><td class=n>19,148</td></tr><tr><td>WSPL, session 1</td><td class=n>1,024 / 1,024</td><td class=n>4,842</td><td class=n>10,124</td></tr><tr><td>WSPL, session 2</td><td class=n>1,024 / 1,024</td><td class=n>4,333</td><td class=n>9,087</td></tr><tr><td>WSPL, session 3</td><td class=n>1,024 / 1,024</td><td class=n>3,187</td><td class=n>10,495</td></tr></tbody></table></div>
+<p>Both arms hit the ceiling, so this task cannot separate them. Five of the six repairs used 24 to 36 edit statements, fewer than the 51 in the published repair, so compact repairs exist. All three WSPL sessions chose plain literal edits and no loops, which is reasonable for a short threshold change. The protocol held the network's shape fixed, so WSPL's graph-surgery features were not available here.</p>
+<h2 id="s6">6. Transforming diffusion models</h2>
+<p>Sparks' diffusion experiment asks Astra to read three small image generators and say what each one draws. We added an editing task on the same networks: write one generic program that rearranges a generator's pixel coordinates, apply it to all three generators, and leave everything else unchanged.</p>
+<p><strong>Both interfaces solved it in every case: 3 of 3 programs each, applied correctly to all 9 generators, with an exact certificate that each edited network computes the intended rearrangement.</strong></p>
+<div class="scroll"><table><thead><tr><th></th><th class=n>Python and NumPy</th><th class=n>WSPL</th></tr></thead><tbody><tr><td>Correct generic programs</td><td class=n>3/3</td><td class=n>3/3</td></tr><tr><td>Correct applications to the three generators</td><td class=n>9/9</td><td class=n>9/9</td></tr><tr><td>Exact certificates</td><td class=n>9/9</td><td class=n>9/9</td></tr><tr><td>Output tokens</td><td class=n>3,260</td><td class=n>2,710</td></tr></tbody></table></div>
+<p>Every program, in both arms, produced bit-identical weights for each generator. The WSPL programs used bounded loops, slices and read-only references to the original weights, and took about 17% fewer output tokens. This task has one right answer and both arms found it, so it tests that the language can express a real transformation, not which interface is better.</p>
+<h2 id="s7">7. Writing a Go network</h2>
+<p>Sparks' largest network is a 1,480,274-parameter Go policy built from scratch. Astra writes Python that constructs the weights, with no gradient training or search. We kept Python as the comparison and gave the other arm WSPL on the same fixed network, with no game feedback in either arm.</p>
+<p><strong>The WSPL policies won 40.5% of their games on average and the Python policies 32.2%, but the difference comes from one session.</strong></p>
+<div class="scroll"><table><thead><tr><th>Policy</th><th class=n>PPO opponent 1</th><th class=n>PPO opponent 2</th><th class=n>PPO opponent 3</th><th class=n>Mean</th></tr></thead><tbody><tr><td>Python, session 1</td><td class=n>47.4%</td><td class=n>34.5%</td><td class=n>45.7%</td><td class=n>42.5%</td></tr><tr><td>Python, session 2</td><td class=n>38.0%</td><td class=n>25.2%</td><td class=n>34.9%</td><td class=n>32.7%</td></tr><tr><td>Python, session 3</td><td class=n>25.6%</td><td class=n>15.9%</td><td class=n>22.5%</td><td class=n>21.3%</td></tr><tr><td>WSPL, session 1</td><td class=n>41.5%</td><td class=n>32.0%</td><td class=n>41.4%</td><td class=n>38.3%</td></tr><tr><td>WSPL, session 2</td><td class=n>35.8%</td><td class=n>23.5%</td><td class=n>33.5%</td><td class=n>30.9%</td></tr><tr><td>WSPL, session 3</td><td class=n>57.8%</td><td class=n>41.7%</td><td class=n>57.0%</td><td class=n>52.2%</td></tr><tr><td>All-zero network</td><td class=n>2.1%</td><td class=n>1.4%</td><td class=n>1.4%</td><td class=n>1.6%</td></tr></tbody></table></div>
+<p class="setup">Setup</p>
+<ul><li>Network: 243 inputs, six ReLU layers of 512, 82 outputs, zero-initialized</li><li>Authors: three Python and three WSPL sessions, which together completed 45 responses and 39 accepted construction programs</li><li>Evaluation: 2,000 games per policy against each of the three released PPO opponents, balanced by color, 42,000 games in all</li></ul>
+<p>In two of the three pairings Python was ahead by a few points. In the third, the WSPL session wrote the strongest policy in the study, winning 52.2% of its games and beating every Python policy against every opponent. It was also the sparsest network of the six, with only 1.4% of its weights nonzero.</p>
+<p>Reading that session's seven programs shows how it got there. It builds spatial channels, propagates evidence about each group's liberties, corrects overlapping estimates, and handles captures and eyes. Its last program changes only 256 weights, all of them connections from an opponent's stones to a diagonal neighbor's eye feature. The best Python policy also reasons explicitly about liberties, so the difference is not whether the network reasons about liberties. We have not yet tested which of these edits made the policy stronger.</p>
+<h2 id="s8">8. Repairing small circuits</h2>
+<p>To check the full workflow on networks we can verify exactly, we built three small broken circuits and asked fresh sessions to repair each one without disturbing its other output.</p>
+<p><strong>All twelve repairs succeeded, six per arm, and every repair and preservation claim was proved over the specified input range.</strong></p>
+<div class="scroll"><table><thead><tr><th>Task</th><th class=n>Direct editing</th><th class=n>WSPL available</th><th>WSPL feature used</th></tr></thead><tbody><tr><td>Shared gain</td><td class=n>2/2</td><td class=n>2/2</td><td><code>untie</code> in both</td></tr><tr><td>Clipped drive</td><td class=n>2/2</td><td class=n>2/2</td><td>raw graph edits</td></tr><tr><td>Isolated deadband</td><td class=n>2/2</td><td class=n>2/2</td><td>raw graph edits</td></tr></tbody></table></div>
+<p>The shared-gain fix shows the language at its best. Both WSPL sessions wrote the same two lines, separating a weight that two outputs shared and changing only one copy:</p>
+<pre><code>untie parameter(&quot;n0.weight&quot;) as W_drive;
+W_drive[0,0]=3;</code></pre>
+<p>The direct-editing sessions reached the identical stored network by hand. The other two tasks were simple enough that the WSPL sessions chose raw edits instead.</p>
+<h2 id="s9">9. What this does and does not show</h2>
+<p>Every comparison has three sessions per interface, which is enough to see whether WSPL works and not enough to rank the two. In Breakout and Go the spread within one arm is larger than the gap between arms.</p>
+<p>Three of the five tasks hit a ceiling: Kinetix, diffusion and the circuit repairs. On those, both interfaces succeeded every time, so the tasks cannot distinguish them.</p>
+<p>Having WSPL available is not the same as using it. In Kinetix all three WSPL sessions wrote plain literal edits, and in the circuit screen four of six did. Structured features such as <code>untie</code>, loops and exact arithmetic appeared when the task called for structure, as in Breakout, diffusion, Go and the shared-gain circuit.</p>
+<p>Token savings were real in some tasks and absent in others: about 20% fewer output tokens in Breakout and 17% in diffusion, roughly even in the circuit repairs, and slightly more for WSPL in Go. We measured none of the human time spent reading or reviewing programs, which is where we expect a language to matter most.</p>
+<p>The game and control results are empirical. Proofs cover the small ReLU circuits and the diffusion edits. They do not cover the tanh policies or game play. Prior exposure of the public Sparks tasks in Astra's training data cannot be ruled out.</p>
+<h2 id="s10">10. What comes next</h2>
+<ul><li>Harder repairs. Fixes that touch shared parameters, reused submodules and several outputs that must not change, on networks large enough that raw edits get unwieldy.</li><li>More sessions. Enough independent authors per interface to measure a difference, not only to observe one.</li><li>The Go policy. Evaluate each of the strongest WSPL session's seven saved checkpoints on the same games, to find which edits made it stronger.</li><li>Review time. Measure how long a person takes to read, check and approve a change written each way, since that is the cost a language is meant to cut.</li></ul>
+</main>
+
+<footer><span>Trisymbiont Lab · Trustworthy AI Lab · UCLA</span><a href="../index.html#work">All projects</a></footer>
+</body>
+</html>

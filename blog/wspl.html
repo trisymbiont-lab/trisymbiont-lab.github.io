@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WSPL robot skills</title>
+<meta name="description" content="Writing robot skills into a small language model&#x27;s weights. Trisymbiont Lab, UCLA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  work: a lab research post, careful and readable, every number kept
+   IDEA   the lab site's own pages: same slate ground and ring colours, set for long reading
+   PICTURE the post's live figures (repair chart, mission replay, baselines) plus a drawn pipeline
+   COLOUR slate #28323b; cyan = WSPL / Qwen series, orange = Python series, coral = failures, yellow = open items
+   TYPE   Libre Franklin 800 for headings and UI, Source Serif 4 for body text
+   LAYOUT top bar back to the lab; title block; one row of section links; 700px text column, figures and tables up to 980px */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#28323b;--panel:#222a32;--ink:#f3eee6;--soft:#b3bdc5;--rule:#3f4b56;--teal:#5cc3d6;--claret:#f2766b;--sym:#f7c94f;--band:#ee9d42}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:110px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17.5px/1.68 "Source Serif 4",Georgia,serif;overflow-x:clip}
+a{color:var(--teal);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:4px}
+.ui,h1,h2,h3,nav,table,figure,.meta,.setup,aside,.draft,footer{font-family:"Libre Franklin",system-ui,sans-serif}
+.top{display:flex;align-items:center;gap:12px;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule)}
+.top a{color:var(--ink);text-decoration:none;font-weight:800;display:flex;align-items:center;gap:10px}
+.top img{width:30px;height:30px;border-radius:7px}
+.top span{margin-left:auto;font-size:14px;color:var(--soft)}
+.col{max-width:700px;margin:0 auto;padding:0 max(4vw,16px)}
+.wide{max-width:980px;margin-left:auto;margin-right:auto}
+header.col{padding-top:clamp(32px,6vw,72px);padding-bottom:20px}
+.draft{display:inline-block;background:var(--sym);color:#1f262d;font-size:13.5px;font-weight:600;padding:4px 12px;border-radius:999px;margin-bottom:18px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 16px;text-wrap:balance}
+.meta{font-size:15.5px;color:var(--soft)}
+.meta b{color:var(--ink);font-weight:600}
+.dates{font-size:14.5px}
+nav.toc{position:sticky;top:0;z-index:4;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-block:1px solid var(--rule);margin:18px 0 8px}
+nav.toc .scroll{display:flex;gap:4px 18px;overflow-x:auto;padding:10px max(4vw,16px);max-width:980px;margin:0 auto;font-size:14px;scrollbar-width:thin}
+nav.toc a{flex:none;color:var(--soft);text-decoration:none;padding:4px 0;white-space:nowrap}
+nav.toc a:hover{color:var(--ink)}
+main{padding-bottom:80px}
+h2{font-size:clamp(25px,3vw,31px);line-height:1.12;letter-spacing:-.015em;font-weight:800;margin:56px 0 14px;text-wrap:balance}
+h3{font-size:20px;line-height:1.25;font-weight:700;margin:36px 0 8px;color:var(--teal)}
+p{margin:14px 0}
+strong{font-weight:600;color:#fff}
+ul{padding-left:22px}
+li{margin:6px 0}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.84em;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:14px;line-height:1.5}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;margin:18px 0;font-size:14.5px;line-height:1.4;width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:7px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--soft)}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.setup{font-weight:700;font-size:15px;margin:26px 0 -6px;color:var(--soft)}
+.setup+ul{font-family:"Libre Franklin",system-ui,sans-serif;font-size:15px;line-height:1.55;color:var(--soft);border-left:3px solid var(--rule);padding-left:20px;list-style:none}
+.setup+ul li{margin:7px 0}
+aside.todo{border:1px dashed var(--sym);border-radius:10px;padding:12px 16px;margin:22px 0;font-size:15px;line-height:1.55;color:var(--soft)}
+aside.todo b,mark.todo-i{color:var(--sym)}
+mark.todo-i{background:none;font-family:"Libre Franklin",sans-serif;font-size:.9em;border-bottom:1px dashed var(--sym)}
+/* figures from the draft, recoloured to the lab palette */
+.viz-root{color-scheme:dark;--surface-1:#222a32;--plane:#1b2229;--text-primary:#f3eee6;--text-secondary:#c3cbd1;--muted:#8d98a1;--grid:#36424c;--axis:#4f5d69;--border:rgba(255,255,255,.08);--series-1:#5cc3d6;--series-2:#ee9d42;--deemph:#6b7883;--good:#5bb870;--critical:#f2766b;--serious:#f7c94f;font-family:"Libre Franklin",system-ui,sans-serif;color:var(--text-primary);background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin:30px 0}
+@media(min-width:1040px){figure.viz-root,figure.pipe{margin-left:-140px;margin-right:-140px}}
+figure.pipe{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;margin:30px 0}
+.pipe figcaption{font-size:15px;line-height:1.45;margin:0 0 16px}
+.pipe figcaption b{font-weight:600}
+.lane{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;row-gap:10px}
+.lane>span{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:14px;font-weight:600;line-height:1.25;padding:10px 8px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);min-width:96px}
+.lane small{display:block;font-weight:400;color:var(--soft);font-size:12.5px;margin-top:3px}
+.lane .m{border-color:var(--teal);color:var(--teal)}
+.lane .code{font-family:Consolas,"Cascadia Mono",monospace;font-weight:400}
+.lane .out{background:var(--band);color:#1f262d;border-color:var(--band)}
+.lane>i{flex:0 0 22px;align-self:center;height:2px;background:var(--soft);position:relative}
+.lane>i::after{content:"";position:absolute;right:0;top:-4px;border:5px solid transparent;border-left:7px solid var(--soft);border-right:0}
+.join{display:flex;justify-content:flex-end;padding-right:9%;height:34px}
+.join span{border-left:2px dashed var(--band);padding-left:8px;font-size:12.5px;color:var(--band);display:flex;align-items:center}
+@media(max-width:640px){.lane{flex-direction:column}.lane>i{flex:0 0 14px;width:2px;height:14px;align-self:center}.lane>i::after{right:-4px;top:auto;bottom:-2px;border:5px solid transparent;border-top:7px solid var(--soft);border-bottom:0}.join{justify-content:center;padding:0}}
+footer{border-top:1px solid var(--rule);padding:24px max(5vw,16px);font-size:14.5px;color:var(--soft);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+footer a{color:var(--ink)}
+@media(max-width:600px){body{font-size:17px}table{font-size:13px}th,td{padding:6px 5px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="top"><a href="../index.html"><img src="../images/logo-96.png" alt="">Trisymbiont Lab</a><span>Research post</span></div>
+
+<header class="col">
+  <div class="draft">Draft · open items are marked in yellow</div>
+  <h1>Writing robot skills into a small language model&#x27;s weights</h1>
+  <div class="meta"><b>Kevin O&#x27;Connor, Mohammad Askari, Mincheol Daniel Song, Guang Cheng</b><br>Trisymbiont Lab, UCLA<br><span class="dates">First drafted December 1, 2026 · Last updated December 2, 2026</span></div>
+</header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll"><a href="#s1">TL;DR</a><a href="#s2">Why programs?</a><a href="#s3">The pipeline</a><a href="#s4">Can a frontier model repair a robot controller by writing its weights?</a><a href="#s5">Can a small model write weight-space programs?</a><a href="#s6">Can a second model compose those networks into tasks?</a><a href="#s7">Current limitations</a><a href="#s8">Background and related work</a><a href="#s9">What comes next?</a><a href="#s10">Logs</a><a href="#s11">Citations</a></div></nav>
+
+<main class="col">
+<h2 id="s1">1. TL;DR</h2>
+<p><strong>Weight-space programming needs a weight-space programming language.</strong> When a model writes a network's weights directly instead of training them, it is programming in the least readable language there is. WSPL, the Weight Space Programming Language, gives it a better one: the model writes a short typed program, a compiler turns it into exact neural weights, and the program stays beside the weights so anyone can read and check what the network was meant to compute.</p>
+<p>We find that a frontier model can add a missing skill to a small language model's robot controller by writing its adapter weights directly, with no gradient training.</p>
+<p>The controller is a LoRA adapter on Qwen2.5-Coder-1.5B that steers a simulated robot arm. It handles ordinary missions and fails every mission where the arm's calibration changes, completing 16 of 64. Six GPT-6 Astra sessions were each given the adapter's weights and 255 labelled decisions, and asked to construct a repair. All six produced one. The repaired adapters completed 34 to 60 of 64 new missions, and the best matched or beat a gradient-trained control at 53.</p>
+<p>Three of those sessions wrote Python and three wrote Python plus WSPL. All three WSPL sessions kept the original behavior intact and met our preset criterion, against two of three Python sessions, though the single best repair came from Python. With three sessions each we do not claim either interface is better.</p>
+<p>We also ask whether a small model can do the writing itself. We fine-tune two LoRA adapters on the same Qwen model. A block author reads a short numerical specification and writes a WSPL program that compiles into the weights of a small ReLU network, and on 96 unseen specifications all 96 of its networks behaved correctly. An executive reads a scene with objects, goals and ordering rules and writes a task program that calls six of those networks, and on 224 new pick-and-place missions it completed 210, including 88 of 96 missions longer than any it trained on.</p>
+<p>The untouched model scored zero on both, which sounds dramatic, so we checked how much of it is real. With six solved examples in its prompt and no training, the untouched model already writes 82 of the 96 blocks correctly, and training wins by 14.6 percentage points in the cases where the specification asks for a variant the examples did not show. The executive is a different story: a hand-written rule that ignores the ordering rules completes 77 of the 224 missions, the untouched model with three solved missions in its prompt completes 69, and an independent retraining of the executive completed 219. Examples teach it the language and none of the planning.</p>
+<h2 id="s2">2. Why programs?</h2>
+<p><a href="https://www.alphaxiv.org/abs/2611.weight-space-programming">Sparks of Weight-Space Programming</a> (Takehi, Teoh, Zhang and Khattab, November 2026) showed something we did not expect to see this year. GPT-6 Astra, a general-purpose frontier model, wrote all 20,486 weights of a Breakout-playing network as plain text, in one reply, with no training, and the network scored 517.4.</p>
+<p>Reading that post left us with two questions.</p>
+<p>Does this need a frontier model? Astra is large, closed and expensive. If writing weights is a skill, can a small open model learn it?</p>
+<p>And does it need raw weights? When Astra writes a network, it first decides what each layer should compute and then converts that plan into numbers. The plan is the interesting part. The numbers are a much less readable copy of it.</p>
+<p>That is the whole point of this project: <strong>weight-space programming needs a weight-space programming language.</strong> People stopped writing programs in machine code because a language gives the plan names, types and structure, a compiler turns it into the numbers without mistakes, and the source stays around for the next person to read. Writing weights by hand is machine code for neural networks.</p>
+<p>So we built one. WSPL, the Weight Space Programming Language, gives the model a language for the plan. A WSPL module declares named inputs and outputs with numeric ranges, and defines the outputs using affine arithmetic, <code>relu</code>, <code>min</code>, <code>max</code> and <code>clip</code>. (ReLU is the rectified linear unit, max(0, x).) A compiler builds ReLU network weights that implement the module exactly, and an independent evaluator using exact rational arithmetic runs them. The program, the weights and the checks are stored together, so anyone can read what a network was meant to compute.</p>
+<p>In this post we ask whether a small model can be trained to write those programs, and we report early results on robot control.</p>
+<h2 id="s3">3. The pipeline</h2>
+<p>Two adapters are trained separately on the same frozen Qwen base. LoRA (low-rank adaptation) leaves the base weights untouched and trains a pair of small matrices beside each chosen weight matrix.</p>
+<figure class="pipe" aria-label="Pipeline: a specification goes to the block author, which writes a WSPL program that a compiler turns into six frozen neural blocks. A scene and task go to the executive, which writes a task program; an interpreter runs it in the workcell, calling the blocks every tick, and the result is scored independently.">
+<figcaption><b>Figure 1. The pipeline.</b> Two adapters on one frozen Qwen base. The block author writes networks as programs; the executive writes the task programs that call them.</figcaption>
+<div class="lane"><span class="io">Block specification</span><i></i><span class="m">Block author<small>Qwen + LoRA</small></span><i></i><span class="io code">WSPL program</span><i></i><span class="io">Compiler</span><i></i><span class="out">Six frozen neural blocks</span></div>
+<div class="join" aria-hidden="true"><span>called every tick</span></div>
+<div class="lane"><span class="io">Scene and task</span><i></i><span class="m">Executive<small>Qwen + LoRA</small></span><i></i><span class="io code">Task program</span><i></i><span class="io">Interpreter</span><i></i><span class="out">Workcell, scored independently</span></div>
+</figure>
+<p>The block author writes one small network at a time. There are six kinds:</p>
+<div class="scroll"><table><thead><tr><th>Block</th><th>Input</th><th>Output</th></tr></thead><tbody><tr><td><code>move</code></td><td>Target error in two coordinates</td><td>Bounded movement commands</td></tr><tr><td><code>near</code></td><td>Target error</td><td>Proximity margin used to propose arrival</td></tr><tr><td><code>holding</code></td><td>Binary holding observation</td><td>Margin indicating grasp state</td></tr><tr><td><code>close</code></td><td>Declared planar inputs</td><td>Zero movement and a close-gripper command</td></tr><tr><td><code>open</code></td><td>Declared planar inputs</td><td>Zero movement and an open-gripper command</td></tr><tr><td><code>safe</code></td><td>Current position</td><td>Margin relative to the workspace boundary</td></tr></tbody></table></div>
+<p>The executive writes in a four-instruction control language: <code>move_to</code>, <code>grasp</code>, <code>release</code> and <code>transfer OBJECT to POINT</code>. A <code>transfer</code> expands into approach, grasp, transport and release. An interpreter runs the program one skill at a time, calling the frozen blocks at every simulation tick.</p>
+<p>Both adapters share one recipe: rank 16 and alpha 32 on the attention and MLP projections, 18,464,768 trainable parameters over 1,543,714,304 frozen ones, AdamW at a peak learning rate of 0.0002, two passes over the data, one seed, greedy generation. The LoRA layer is written directly in PyTorch.</p>
+<aside class="todo"><b>Open item</b> for Kevin: the repair experiment in section 4 uses a different controller from the two adapters described here, an adapter that makes one decision per step on a simulated arm. This section should say how the pieces relate.</aside>
+<h2 id="s4">4. Can a frontier model repair a robot controller by writing its weights?</h2>
+<p>The Sparks post ended on a negative result. Astra could remove a looping failure from a small language model, but when it was asked to raise the math ability of a model that did not loop, it could not: editing weights removed an obstacle and did not add an ability. We start with that open question, on a robot controller instead of a math benchmark.</p>
+<p>The controller is a LoRA adapter on Qwen2.5-Coder-1.5B-Instruct that steers a simulated Panda arm (the MuJoCo and robosuite reaching simulation) through three to five waypoints in order. At every step the model reads the latest measurements and emits a single token: probe the arm's response, select one of two supplied motor controllers, reach toward a numbered waypoint, or stop. One motor controller suits the arm's normal calibration and the other suits a changed calibration, and nothing outside the model chooses between them.</p>
+<p>The starting adapter, which we call the parent, was trained by gradient descent on ordinary missions only. It completes all 16 ordinary test missions and none of the 48 where the calibration is changed from the start, switches after the first waypoint, or returns to normal after the first waypoint. It never probes. So the skill of noticing a changed calibration and switching motors is missing from its weights.</p>
+<h3>Experiment 1: Can Astra add the missing skill without gradient training?</h3>
+<p>We gave six fresh GPT-6 Astra sessions the parent's adapter weights and 255 labelled decisions from 16 demonstration missions, and asked each one to construct new adapter weights that handle changed calibration while keeping the ordinary behavior. Three sessions worked in Python and three in Python plus WSPL. Gradient descent and other iterative fitting were outside the permitted scope, while closed-form numerical construction from the demonstrations was allowed. Each session could inspect activations at layers of its choosing, replay a candidate edit on the demonstration data, and score up to four candidates on 16 development missions. A gradient-trained control was fitted to the same demonstrations for comparison. Every candidate was frozen before the 64 final missions were generated, and only the adapter arrays are deployed, with no Astra and no Python at run time.</p>
+<p><strong>Every session produced a working repair. The repaired adapters completed 34 to 60 of the 64 final missions against 16 for the parent, and the best of them matched or beat a gradient-trained control at 53.</strong></p>
+<figure class="viz-root hb" id="repair-chart">
+<style>
+.viz-root figcaption{font-size:15px;line-height:1.45;margin:0 0 12px}
+.viz-root figcaption b{font-weight:600}
+.viz-root .sub{color:var(--text-secondary);font-size:13px}
+.hb{position:relative}
+.hb-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);margin:0 0 10px}
+.hb-legend .k{display:inline-flex;align-items:center;gap:6px}
+.hb-legend .sw{width:12px;height:12px;border-radius:2px;display:inline-block}
+.hb-panels{display:grid;gap:22px}
+.hb-panel h4{font-size:13px;font-weight:600;margin:0 0 6px;color:var(--text-primary)}
+.hb-row{display:grid;grid-template-columns:minmax(120px,34%) 1fr;align-items:center;column-gap:12px;padding:4px 0;border-radius:4px;outline:none}
+.hb-row:hover,.hb-row:focus-visible{background:var(--plane)}
+.hb-label{font-size:13px;color:var(--text-primary);line-height:1.25}
+.hb-label small{display:block;color:var(--muted);font-size:11.5px}
+.hb-track{position:relative;height:22px;margin-right:104px}
+.hb-tick{position:absolute;top:0;bottom:0;width:1px;background:var(--grid)}
+.hb-tick.base{background:var(--axis)}
+.hb-bar{position:absolute;left:0;top:4px;height:14px;width:0;border-radius:0 4px 4px 0;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.hb-row:hover .hb-bar,.hb-row:focus-visible .hb-bar{filter:brightness(1.12)}
+.hb-ci{position:absolute;top:10px;height:2px;background:var(--text-primary);opacity:0;transition:opacity .4s .8s}
+.hb-ci::before,.hb-ci::after{content:"";position:absolute;top:-3px;width:2px;height:8px;background:var(--text-primary)}
+.hb-ci::before{left:0}.hb-ci::after{right:0}
+.hb-val{position:absolute;top:2px;font-size:12.5px;color:var(--text-primary);white-space:nowrap;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .4s .7s;padding-left:8px}
+.hb.in .hb-ci,.hb.in .hb-val{opacity:1}
+.hb-axis{display:grid;grid-template-columns:minmax(120px,34%) 1fr;column-gap:12px;margin-top:2px}
+.hb-axis .hb-track{height:16px}
+.hb-axis span{position:absolute;top:2px;transform:translateX(-50%);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hb-axis-title{font-size:11.5px;color:var(--muted);text-align:left;margin-top:2px}
+.hb-tip{position:absolute;z-index:5;pointer-events:none;background:var(--surface-1);border:1px solid var(--axis);border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.12);max-width:280px;display:none}
+.hb-tip b{display:block;font-size:13px;margin-bottom:2px}
+.hb-tip div{color:var(--text-secondary)}
+.viz-root details{margin-top:12px;font-size:13px}
+.viz-root details summary{cursor:pointer;color:var(--text-secondary)}
+.viz-root table{border-collapse:collapse;margin-top:8px;font-size:13px}
+.viz-root th,.viz-root td{border-bottom:1px solid var(--grid);padding:5px 10px;text-align:left}
+.viz-root td.num,.viz-root th.num{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:560px){.hb-row,.hb-axis{grid-template-columns:1fr}.hb-track{margin-right:96px}}
+@media (prefers-reduced-motion:reduce){.hb-bar,.hb-ci,.hb-val{transition:none}}
+</style>
+<figcaption></figcaption>
+<div class="hb-legend"></div>
+<div class="hb-panels"></div>
+<div class="hb-tip" role="status"></div>
+<details><summary>Table view</summary><table><thead><tr></tr></thead><tbody></tbody></table></details>
+<script type="application/json" class="hb-data">{"title": "Repairing the adapter.", "caption": "Final missions completed by the adapter before repair, after each of six Astra-written repairs, and after gradient training on the same demonstrations.", "note": "Hover or focus a bar for the four mission types.", "max": 64, "ticks": [0, 16, 32, 48, 64], "axisTitle": "Final missions completed, out of 64", "legend": [{"label": "Astra writing Python", "color": "orange"}, {"label": "Astra writing Python + WSPL", "color": "blue"}, {"label": "Reference, no Astra", "color": "gray"}], "columns": ["Arm", "Ordinary /16", "Changed from start /16", "Switch mid-mission /16", "Return to normal /16", "Total /64"], "panels": [{"title": "", "rows": [{"label": "Parent, before repair", "color": "gray", "x": 16, "value": "16 of 64", "tip": ["Ordinary 16 of 16", "Changed from start 0 of 16", "Switch mid-mission 0 of 16", "Return to normal 0 of 16"], "table": ["Parent, before repair", 16, 0, 0, 0, 16]}, {"label": "Gradient-trained control", "color": "gray", "x": 53, "value": "53 of 64", "tip": ["Ordinary 16 of 16", "Changed from start 9 of 16", "Switch mid-mission 16 of 16", "Return to normal 12 of 16"], "table": ["Gradient-trained control", 16, 9, 16, 12, 53]}, {"label": "Astra, Python, session 1", "color": "orange", "x": 34, "value": "34 of 64", "tip": ["Ordinary 13 of 16", "Changed from start 9 of 16", "Switch mid-mission 8 of 16", "Return to normal 4 of 16", "Met the preset criterion: no"], "table": ["Astra, Python, session 1", 13, 9, 8, 4, 34]}, {"label": "Astra, Python, session 2", "color": "orange", "x": 60, "value": "60 of 64", "tip": ["Ordinary 16 of 16", "Changed from start 15 of 16", "Switch mid-mission 15 of 16", "Return to normal 14 of 16", "Met the preset criterion: yes"], "table": ["Astra, Python, session 2", 16, 15, 15, 14, 60]}, {"label": "Astra, Python, session 3", "color": "orange", "x": 52, "value": "52 of 64", "tip": ["Ordinary 16 of 16", "Changed from start 11 of 16", "Switch mid-mission 14 of 16", "Return to normal 11 of 16", "Met the preset criterion: yes"], "table": ["Astra, Python, session 3", 16, 11, 14, 11, 52]}, {"label": "Astra, Python + WSPL, session 1", "color": "blue", "x": 43, "value": "43 of 64", "tip": ["Ordinary 16 of 16", "Changed from start 10 of 16", "Switch mid-mission 9 of 16", "Return to normal 8 of 16", "Met the preset criterion: yes"], "table": ["Astra, Python + WSPL, session 1", 16, 10, 9, 8, 43]}, {"label": "Astra, Python + WSPL, session 2", "color": "blue", "x": 51, "value": "51 of 64", "tip": ["Ordinary 16 of 16", "Changed from start 11 of 16", "Switch mid-mission 13 of 16", "Return to normal 11 of 16", "Met the preset criterion: yes"], "table": ["Astra, Python + WSPL, session 2", 16, 11, 13, 11, 51]}, {"label": "Astra, Python + WSPL, session 3", "color": "blue", "x": 53, "value": "53 of 64", "tip": ["Ordinary 16 of 16", "Changed from start 13 of 16", "Switch mid-mission 14 of 16", "Return to normal 10 of 16", "Met the preset criterion: yes"], "table": ["Astra, Python + WSPL, session 3", 16, 13, 14, 10, 53]}]}]}</script>
+<script>
+(function(){
+  var root=document.getElementById('repair-chart'), P=JSON.parse(root.querySelector('.hb-data').textContent);
+  var COLORS={blue:'var(--series-1)',orange:'var(--series-2)',gray:'var(--deemph)'};
+  function mk(tag,cls,text){var e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e}
+  var cap=root.querySelector('figcaption'); cap.appendChild(mk('b',null,P.title+' ')); cap.appendChild(document.createTextNode(P.caption+' ')); if(P.note) cap.appendChild(mk('span','sub',P.note));
+  var leg=root.querySelector('.hb-legend'); (P.legend||[]).forEach(function(l){var k=mk('span','k'); var sw=mk('span','sw'); sw.style.background=COLORS[l.color]; k.appendChild(sw); k.appendChild(document.createTextNode(l.label)); leg.appendChild(k)}); if(!(P.legend||[]).length) leg.remove();
+  var tip=root.querySelector('.hb-tip'), panels=root.querySelector('.hb-panels');
+  var thead=root.querySelector('thead tr'), tbody=root.querySelector('tbody');
+  P.columns.forEach(function(c,i){var th=mk('th',i?'num':null,c); thead.appendChild(th)});
+  function pct(v){return (100*v/P.max)+'%'}
+  function ticks(track){P.ticks.forEach(function(t,i){var d=mk('div','hb-tick'+(i===0?' base':'')); d.style.left=pct(t); track.appendChild(d)})}
+  P.panels.forEach(function(panel){
+    var box=mk('div','hb-panel'); if(panel.title) box.appendChild(mk('h4',null,panel.title));
+    panel.rows.forEach(function(r){
+      var row=mk('div','hb-row'); row.tabIndex=0;
+      var lab=mk('div','hb-label',r.label); if(r.small) lab.appendChild(mk('small',null,r.small)); row.appendChild(lab);
+      var track=mk('div','hb-track'); ticks(track);
+      var bar=mk('div','hb-bar'); bar.style.background=COLORS[r.color]; bar.dataset.w=pct(r.x); track.appendChild(bar);
+      var end=r.x;
+      if(r.low!=null){var ci=mk('div','hb-ci'); ci.style.left=pct(r.low); ci.style.width=(100*(r.high-r.low)/P.max)+'%'; track.appendChild(ci); end=Math.max(end,r.high)}
+      var val=mk('div','hb-val',r.value); val.style.left=pct(end); track.appendChild(val);
+      row.appendChild(track);
+      row.setAttribute('aria-label',r.label+': '+r.value+'. '+(r.tip||[]).join('. '));
+      function show(ev){ tip.textContent=''; tip.appendChild(mk('b',null,r.value)); tip.appendChild(mk('div',null,r.label)); (r.tip||[]).forEach(function(t){tip.appendChild(mk('div',null,t))});
+        tip.style.display='block'; var rb=root.getBoundingClientRect(), tb=track.getBoundingClientRect();
+        var x=(ev&&ev.clientX!=null?ev.clientX:tb.left+tb.width*0.3)-rb.left+14, y=tb.bottom-rb.top+6;
+        tip.style.left=Math.max(8,Math.min(x,rb.width-tip.offsetWidth-8))+'px'; tip.style.top=y+'px' }
+      row.addEventListener('pointermove',show); row.addEventListener('focus',function(){show(null)});
+      row.addEventListener('pointerleave',function(){tip.style.display='none'}); row.addEventListener('blur',function(){tip.style.display='none'});
+      box.appendChild(row);
+      var tr=mk('tr'); r.table.forEach(function(v,i){tr.appendChild(mk('td',i?'num':null,String(v)))}); tbody.appendChild(tr);
+    });
+    var ax=mk('div','hb-axis'); ax.appendChild(mk('div')); var at=mk('div','hb-track'); P.ticks.forEach(function(t){var s=mk('span',null,P.tickLabels?P.tickLabels[P.ticks.indexOf(t)]:String(t)); s.style.left=pct(t); at.appendChild(s)}); ax.appendChild(at); box.appendChild(ax);
+    panels.appendChild(box);
+  });
+  if(P.axisTitle) root.insertBefore(mk('div','hb-axis-title',P.axisTitle), tip);
+  function grow(){ root.classList.add('in'); root.querySelectorAll('.hb-bar').forEach(function(b){ b.style.width=b.dataset.w }) }
+  if('IntersectionObserver' in window){ var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ grow(); io.disconnect() } }) },{threshold:.2}); io.observe(root) } else grow();
+})();
+</script>
+</figure>
+<div class="scroll"><table><thead><tr><th>Arm</th><th class=n>Ordinary (16)</th><th class=n>Changed from start (16)</th><th class=n>Switch mid-mission (16)</th><th class=n>Return to normal (16)</th><th class=n>Total (64)</th><th>Met the criterion</th></tr></thead><tbody><tr><td>Parent, before repair</td><td class=n>16</td><td class=n>0</td><td class=n>0</td><td class=n>0</td><td class=n>16</td><td></td></tr><tr><td>Gradient-trained control</td><td class=n>16</td><td class=n>9</td><td class=n>16</td><td class=n>12</td><td class=n>53</td><td></td></tr><tr><td>Astra, Python, session 1</td><td class=n>13</td><td class=n>9</td><td class=n>8</td><td class=n>4</td><td class=n>34</td><td>no</td></tr><tr><td>Astra, Python, session 2</td><td class=n>16</td><td class=n>15</td><td class=n>15</td><td class=n>14</td><td class=n>60</td><td>yes</td></tr><tr><td>Astra, Python, session 3</td><td class=n>16</td><td class=n>11</td><td class=n>14</td><td class=n>11</td><td class=n>52</td><td>yes</td></tr><tr><td>Astra, Python + WSPL, session 1</td><td class=n>16</td><td class=n>10</td><td class=n>9</td><td class=n>8</td><td class=n>43</td><td>yes</td></tr><tr><td>Astra, Python + WSPL, session 2</td><td class=n>16</td><td class=n>11</td><td class=n>13</td><td class=n>11</td><td class=n>51</td><td>yes</td></tr><tr><td>Astra, Python + WSPL, session 3</td><td class=n>16</td><td class=n>13</td><td class=n>14</td><td class=n>10</td><td class=n>53</td><td>yes</td></tr></tbody></table></div>
+<p class="setup">Setup</p>
+<ul><li>Model: Qwen2.5-Coder-1.5B-Instruct with 196 rank-16 LoRA pairs (18,464,768 coefficients). The base weights, prompts, motor controllers and sensors cannot change</li><li>Parent: 384 gradient updates on 64 ordinary demonstration missions. Untrained Qwen completes 0 of 16 readiness missions and the parent 16 of 16</li><li>Authors: six independent Astra sessions at the highest reasoning setting, up to 24 responses each, with at most eight inspection requests and four scored development attempts</li><li>Astra gets: the parent's adapter weights, a catalog of all 196 projections, 255 demonstration decisions with the teacher's actions, and the parent's development scores. Both interfaces get the same numerical information</li><li>Gradient control: 384 AdamW updates on the same demonstrations, editing all 196 pairs. It has different optimization and feedback access from the authors, so the comparison with it is descriptive</li><li>Criterion, fixed in advance: keep at least 14 of 16 ordinary missions with at most one lost, add at least eight successes across the 48 changed-calibration missions, and lose ground in no single condition</li><li>Scoring: 64 new missions per arm, 16 per condition, 512 in all, generated only after every candidate was frozen</li></ul>
+<p>All six sessions took the changed-calibration missions from 0 of 48 to somewhere between 21 and 44, and five of the six kept all 16 ordinary missions. That is a skill the parent did not have, written into its adapter by a model reasoning about the weights and the demonstrations, with no gradient training loop.</p>
+<p>Against gradient training, the best Python session completed 60 missions and the best WSPL session 53, the same total as the control. The control is a reference point more than a fair race, since it was given a different kind of access.</p>
+<p>Between the two interfaces we do not think this experiment picks a winner. All three WSPL sessions met the criterion and two of the three Python sessions did, the average totals are 49.0 and 48.7, and the single best session was a Python one. What the numbers do show is that the WSPL sessions were the more consistent, ranging from 43 to 53 against 34 to 60, and that none of them damaged the ordinary behavior. With three sessions per interface, that is an observation to follow up and not yet a measured difference.</p>
+<p>One practical note: the run hit a usage limit after three sessions had finished and was resumed. The adapter from the best Python session had already been constructed before the interruption, and its final weights match that earlier candidate exactly.</p>
+<p>An earlier, narrower version of this experiment gave each session diagnostics for the final layer only and 16 responses. Results were weaker. Each pair below is ordinary missions out of 16, then changed-calibration missions out of 48.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Parent</th><th>Gradient control</th><th>Python sessions</th><th>Python + WSPL sessions</th></tr></thead><tbody><tr><td>Ordinary / changed calibration</td><td>16 / 0</td><td>16 / 33</td><td>8 / 16, 11 / 9, 9 / 28</td><td>12 / 6, 16 / 11, 9 / 25</td></tr></tbody></table></div>
+<p>One WSPL session met the criterion there and no Python session did. That earlier screen is also where we know how the edits were made. All six sessions changed the same single LoRA pair in the last block, 167,936 coefficients out of 18,464,768, and fitted their corrections with ridge regression in NumPy. Solving a regression in closed form is still learning from labels, so the accurate description is construction without gradient descent, from 255 labelled decisions. In that screen all three WSPL programs assign whole matrices that were fitted in Python, for example <code>A[:,:]=RepairA; B[:,:]=RepairB;</code>, so WSPL served there as an exact, checkable way to package and rebuild the edit and not as the tool that synthesized it. For the main experiment above, the review of how each session built its edit is still under way.</p>
+<p>Here is what the added behavior looks like. In one switch mission, a repaired adapter from the earlier screen produced the action sequence <code>PA0001PB111112222S</code>: it probes, selects the normal motor, reaches the first waypoint, runs into the changed calibration on the way to the second, probes again and selects the other motor, finishes the remaining waypoints and stops. The parent never probes at all.</p>
+<aside class="todo"><b>Open item</b> for Kevin: task figure or animation here. Also your framing of what WSPL contributes in this experiment, and whether the earlier screen stays in.</aside>
+<h2 id="s5">5. Can a small model write weight-space programs?</h2>
+<p>Astra is large, closed and expensive, so the next question is whether a small open model can do the writing itself. We start with the simplest version: give Qwen a specification for one small network and ask for the program.</p>
+<h3>Experiment 2: Can Qwen write a working network from a specification?</h3>
+<p>Each specification names a block kind and one or two numbers, for example <code>{&quot;gain&quot;:0.73,&quot;kind&quot;:&quot;move&quot;,&quot;speed&quot;:0.07}</code>. The prompt explains the WSPL rules and what each kind should do. Qwen has to return a module that compiles and behaves correctly.</p>
+<p>We train the block author on 1,536 such specifications and test it on 96 it has never seen.</p>
+<p><strong>The trained author wrote a correct network for all 96. The untouched model wrote none.</strong></p>
+<div class="scroll"><table><thead><tr><th></th><th class=n>Compiled</th><th class=n>Behavior correct</th><th class=n>Composed missions</th><th class=n>Tokens generated</th></tr></thead><tbody><tr><td>Untouched Qwen</td><td class=n>0/96</td><td class=n>0/96</td><td class=n>0/32</td><td class=n>44,425</td></tr><tr><td>Trained block author</td><td class=n>96/96</td><td class=n>96/96</td><td class=n>32/32</td><td class=n>8,905</td></tr></tbody></table></div>
+<p class="setup">Setup</p>
+<ul><li>Model: Qwen2.5-Coder-1.5B-Instruct with a rank-16 LoRA adapter</li><li>Data: 1,536 training, 96 development and 96 test specifications, evenly across the six kinds, with no specification shared between splits</li><li>Labels: the correct program for each specification, produced by a generator</li><li>Training: 2 passes, 384 updates, about 14 minutes of training on one NVIDIA RTX 3090 (24 GB), 3.44 GiB peak memory</li><li>Qwen gets: the WSPL rules, the input and output names, a one-sentence description of every kind, and the specification</li><li>Scoring: "compiled" means the reply is valid WSPL with the right inputs and outputs. "Behavior correct" means the compiled network matches a separately written reference function to within 0.000001 on fixed, random and boundary inputs</li><li>Missions: the 96 test blocks are assembled into 16 six-block libraries, and each runs one direct and one waypoint pick-and-place task</li></ul>
+<p>Here is what the trained author wrote for the specification above:</p>
+<pre><code>module Block {
+  input x: Real[-2,2] normalized_x;
+  input y: Real[-2,2] normalized_y;
+  output vx: Real[-8,8] normalized_vx;
+  output vy: Real[-8,8] normalized_vy;
+  output grip: Real[-8,8] normalized_grip;
+  vx = clip(0.73 * x, -0.07, 0.07);
+  vy = clip(0.73 * y, -0.07, 0.07);
+  grip = 0;
+}</code></pre>
+<p>And here is how the untouched model's reply to the same prompt begins:</p>
+<pre><code>module Block {
+    // Inputs
+    let x: Real[-2,2];
+    let y: Real[-2,2];
+    ...
+    init {
+        r := sqrt(x * x + y * y);
+    }
+    if (true) {
+        vx := gain * (x - threshold) * clip(x - threshold, -speed, speed);</code></pre>
+<p>It looks like code, but it is not WSPL. It uses <code>let</code> for ports, <code>:=</code>, an <code>init</code> block, <code>if</code> and <code>sqrt</code>, none of which exist in the language, and the parser rejects it on the first lines.</p>
+<p>That last observation matters. The untouched model never gets far enough to show whether it understood the request. It fails on grammar. So how much of 96 versus 0 is the model learning to do the task, and how much is it learning to spell?</p>
+<h3>Experiment 3: How much of that is just from knowing the language?</h3>
+<p>This is the question a careful reader should ask, and it has recent precedent. Two weeks after the Sparks post, a group at UC San Diego (Wang, Hsu, Wang and Belkin) published <a href="https://www.lesswrong.com/posts/PD8Hmzro4N3piJSMP/a-closer-look-at-sparks-of-weight-space-programming">A closer look at Sparks of Weight-Space Programming</a>. They found that the unedited Qwen3.5-0.8B with thinking turned off scored 53.3% on their math set, against 12.3% with thinking on and 57.7% after Astra's edit. Most of the reported gain was available from a setting.</p>
+<p>We wanted to know whether our own headline has the same problem, so we ran the check ourselves. The idea is to try cheaper ways of reaching 96 and see how far each one gets.</p>
+<p><strong>With six solved examples in the prompt and no training, the untouched model wrote 82 of the 96 blocks correctly.</strong></p>
+<div class="scroll"><table><thead><tr><th>Arm</th><th>Trained?</th><th class=n>Compiled</th><th class=n>Behavior correct</th><th>95% interval</th></tr></thead><tbody><tr><td>Untouched Qwen</td><td>no</td><td class=n>0/96</td><td class=n>0/96</td><td>0.0 to 3.8%</td></tr><tr><td>Untouched Qwen, one solved example of each kind in the prompt</td><td>no</td><td class=n>95/96</td><td class=n>82/96</td><td>77.0 to 91.1%</td></tr><tr><td>Same, with the test item's own kind left out</td><td>no</td><td class=n>56/96</td><td class=n>46/96</td><td>38.2 to 57.8%</td></tr><tr><td>Adapter trained on valid WSPL from the wrong specification of the same kind</td><td>yes</td><td class=n>96/96</td><td class=n>0/96</td><td>0.0 to 3.8%</td></tr><tr><td>Adapter trained on WSPL from a different kind</td><td>yes</td><td class=n>48/96</td><td class=n>0/96</td><td>0.0 to 3.8%</td></tr><tr><td>Block author retrained with the recipe above</td><td>yes</td><td class=n>96/96</td><td class=n>96/96</td><td>96.2 to 100%</td></tr></tbody></table></div>
+<p class="setup">Setup</p>
+<ul><li>Items: the same 96 test specifications as Experiment 2, same greedy decoding, same 768-token limit</li><li>Examples: drawn from the training split separately for every test item with a fixed seed, so the result does not rest on one lucky set</li><li>Design: one prompt design, run once, with no tuning. The order in which the comparisons would be read was written down on November 23, 2026, before any arm was run</li><li>Statistics: 95% Wilson intervals for each rate. Arms are compared on the same items with a paired difference and an exact McNemar test</li><li>Compute: one NVIDIA GH200 GPU, 2.1 GPU hours for all six arms, on a different machine and software stack from Experiment 2</li></ul>
+<p>First, the original result reproduces exactly. The retrained author's 96 replies are identical, character for character, to the archived replies from Experiment 2. Its development loss followed the same path (0.72, then 0.0000217, then 0.0000162, against 0.0000161 originally). The untouched model again scored 0 and ran into the token limit six times, as before.</p>
+<p>Second, prompting gets most of the way. The trained author solved 14 specifications that the prompted model missed, and the prompted model solved none that the author missed. That is a gap of 14.6 percentage points, with a 95% interval of 7.7 to 23.0 (p = 0.0001). So fine-tuning adds something measurable on this test. Most of the distance from 0 to 96 does not need it.</p>
+<p>Where is the trained model better? The 14 misses are not random. In ten of them the prompted model copied the example of the same kind where the specification called for a variant. Five <code>near</code> blocks used the example's distance metric where the specification named the other one. Five <code>open</code> blocks kept the positive sign of a <code>close</code> command. Within the <code>near</code> blocks, the prompted model was 7 for 7 when the example happened to use the same metric as the test item, and 4 for 9 when it did not. The remaining four misses were two <code>close</code> blocks written as <code>move</code> blocks, one <code>safe</code> block with the wrong metric, and one that called an <code>abs</code> function WSPL does not have.</p>
+<p>It seems the prompted model copies an example and swaps in the numbers. The trained model reads the specification.</p>
+<p>Third, we hid the example of the test item's own kind. Success fell to 46 of 96, and it depended almost entirely on whether a sibling was still in the prompt.</p>
+<div class="scroll"><table><thead><tr><th></th><th class=n><code>move</code></th><th class=n><code>holding</code></th><th class=n><code>safe</code></th><th class=n><code>near</code></th><th class=n><code>close</code></th><th class=n><code>open</code></th></tr></thead><tbody><tr><td>Correct of 16</td><td class=n>0</td><td class=n>1</td><td class=n>6</td><td class=n>9</td><td class=n>14</td><td class=n>16</td></tr></tbody></table></div>
+<p><code>close</code> and <code>open</code> differ by a sign, and <code>near</code> and <code>safe</code> share a formula, so one teaches the other. <code>move</code> and <code>holding</code> have no sibling. For <code>holding</code> the model usually wrote the right formula (<code>score = h - 0.413</code>) and was rejected for a declaration detail no example showed. For <code>move</code> it invented constructs the parser does not accept. From the written description alone, the untouched model does not produce a working program for a new kind.</p>
+<p>Finally, the two adapters trained on mismatched programs solved nothing. This is expected by construction, since a program with the wrong numbers is a wrong program. The useful part is the other columns: the same-kind version compiled all 96 replies and used the right template for 86. Syntax and templates are learned without any usable link from prompt to program. Correctness comes entirely from reading the specification's values.</p>
+<p>So on this test, the honest summary is that a prompted, untrained model reaches 85%, the trained author reaches 100%, and the difference sits in the cases that require reading the specification. The trained author also needs a prompt of about 290 tokens where the prompted model needs about 2,450.</p>
+<h2 id="s6">6. Can a second model compose those networks into tasks?</h2>
+<p>So far, Qwen has only written single blocks, and the specifications were simple enough that examples carried it most of the way. Now we ask for something with more structure. We freeze six blocks from the trained author and ask a second adapter to plan with them.</p>
+<p>The workcell is a deterministic planar simulator with one gripper that holds one object at a time. A mission succeeds only if every object ends at its assigned site, deliveries respect every "A before B" rule, nothing is picked up again or delivered twice, no boundary is crossed, and the empty gripper returns home. A program that merely finishes does not count.</p>
+<h3>Experiment 4: Can Qwen plan pick-and-place missions?</h3>
+<p>We train a first executive on 4,096 missions with two or three objects. The correct program for each mission comes from a simple planner: among the objects whose prerequisites are delivered, take the alphabetically first, then return home. The prompt states this rule.</p>
+<p>The first executive handled what it was trained on and degraded beyond it.</p>
+<div class="scroll"><table><thead><tr><th>Panel (32 missions each)</th><th class=n>Untouched Qwen</th><th class=n>Executive v1</th></tr></thead><tbody><tr><td>3 objects</td><td class=n>0</td><td class=n>32</td></tr><tr><td>4 objects</td><td class=n>0</td><td class=n>25</td></tr><tr><td>5 objects</td><td class=n>0</td><td class=n>19</td></tr><tr><td>5 objects, new names</td><td class=n>0</td><td class=n>9</td></tr><tr><td>4 objects, jammed final grasp (safe failure)</td><td class=n>0</td><td class=n>21</td></tr></tbody></table></div>
+<p class="setup">Setup</p>
+<ul><li>Data: 4,096 training, 128 development and 160 test missions. Training covers 2 to 3 objects</li><li>Training: 2 passes, 1,024 updates, 55.1 minutes in total, 3.30 GiB peak memory</li><li>Qwen gets: the four-instruction language, the task rules, and the scene as JSON with object positions, goal sites and before pairs</li><li>Jammed panel: the last grasp in the reference order is rigged to fail, and the prompt does not say so. Success there means stopping cleanly with every earlier delivery intact and in order</li></ul>
+<p>All 160 of its programs parsed. The untouched model produced 2 parseable programs out of 160 and no successes. Unfortunately, the five-object panel missed our own predeclared target of 20 by one mission, and renaming the objects cut success by half.</p>
+<h3>Experiment 5: Does a larger curriculum reach longer missions?</h3>
+<p>Next, we train a fresh executive on four times as many missions, with two to five objects, randomized names, and five different shapes of ordering constraint (chain, independent goals, fan-out, fan-in and random). We then test both executives on 256 new scenes, including missions with six, seven and eight objects, longer than anything either one trained on.</p>
+<p><strong>The second executive completed 210 of 224 ordinary missions, against 124 for the first, and 88 of 96 missions longer than any it had trained on.</strong></p>
+<div class="scroll"><table><thead><tr><th>Panel (32 missions each)</th><th class=n>Untouched Qwen</th><th class=n>Executive v1</th><th class=n>Executive v2</th><th class=n>Planner reference</th></tr></thead><tbody><tr><td>Familiar, 3 objects</td><td class=n>0</td><td class=n>32</td><td class=n>32</td><td class=n>32</td></tr><tr><td>Familiar, 4</td><td class=n>0</td><td class=n>19</td><td class=n>32</td><td class=n>32</td></tr><tr><td>Familiar, 5</td><td class=n>0</td><td class=n>18</td><td class=n>32</td><td class=n>32</td></tr><tr><td>Long, 6</td><td class=n>0</td><td class=n>14</td><td class=n>32</td><td class=n>32</td></tr><tr><td>Long, 7</td><td class=n>0</td><td class=n>13</td><td class=n>28</td><td class=n>32</td></tr><tr><td>Long, 8</td><td class=n>0</td><td class=n>10</td><td class=n>28</td><td class=n>32</td></tr><tr><td>Renamed identifiers, 8</td><td class=n>0</td><td class=n>18</td><td class=n>26</td><td class=n>32</td></tr><tr><td>Jammed final grasp, 8 (safe failure)</td><td class=n>0</td><td class=n>13</td><td class=n>28</td><td class=n>32</td></tr></tbody></table></div>
+<p class="setup">Setup</p>
+<ul><li>Data: 16,384 training, 256 development and 256 test missions. Training covers 2 to 5 objects</li><li>Training: 2 passes, 4,096 updates, 4 hours 16 minutes in total, 3.39 GiB peak memory</li><li>Comparison: executive v1 was run again on the same 256 new scenes with the same 512-token limit, and all 768 model replies were frozen before any simulation</li><li>Reference: the planner that produced the training labels, which solves every mission</li></ul>
+<p>Paired by scene, 86 missions improved and none got worse. All 256 of the new executive's programs parsed. Each of its 14 ordinary failures left out at least one delivery, and five of those also broke an ordering rule. The untouched model produced 1 parseable program out of 256.</p>
+<p>Here is one six-object mission. The rules chain all six objects: hxbr36 before tayb37, tayb37 before vgyi98, vgyi98 before umyf50, umyf50 before uaoh54, and uaoh54 before htdr34. The second executive wrote the planner's program exactly:</p>
+<pre><code>transfer sample_hxbr36 to site_3445
+transfer part_tayb37 to site_1184
+transfer sample_vgyi98 to site_7203
+transfer part_umyf50 to site_5182
+transfer item_uaoh54 to site_3263
+transfer part_htdr34 to site_2377
+move_to home</code></pre>
+<p>The first executive delivered all six objects but placed uaoh54 second and vgyi98 last, breaking two rules. The untouched model put every instruction on one line separated by semicolons, which the prompt forbids.</p>
+<h3>Experiment 6: How far does a rule with no model get?</h3>
+<p>After Experiment 3 we were wary of comparing the executive only against a model that cannot write the language, so we tried three cheaper routes on the same 256 missions. The first is a hand-written rule with no model in it: deliver every object to its goal in alphabetical order and go home, ignoring the ordering rules completely. The second is the untouched model with three solved missions in its prompt, the same check as Experiment 3. The third is an adapter trained with the executive's recipe on programs that deliver the right objects in a shuffled order, so that it learns the language and the goals but not the ordering. We also retrained the executive from scratch to see whether Experiment 5 reproduces.</p>
+<p><strong>A rule that ignores the ordering rules completes about a third of the missions, the prompted model does no better than that rule, and the trained executive is far above both.</strong></p>
+<div class="scroll"><table><thead><tr><th>Arm</th><th>Trained?</th><th class=n>Compiled</th><th class=n>All 256</th><th class=n>Ordinary (224)</th><th class=n>6 to 8 objects (96)</th><th class=n>Jammed (32)</th></tr></thead><tbody><tr><td>Untouched Qwen</td><td>no</td><td class=n>1</td><td class=n>0</td><td class=n>0</td><td class=n>0</td><td class=n>0</td></tr><tr><td>Alphabetical rule, no model</td><td>no</td><td class=n>256</td><td class=n>86</td><td class=n>77</td><td class=n>30</td><td class=n>9</td></tr><tr><td>Untouched Qwen, three solved missions in the prompt</td><td>no</td><td class=n>255</td><td class=n>75</td><td class=n>69</td><td class=n>24</td><td class=n>6</td></tr><tr><td>Adapter trained on the right deliveries in shuffled order</td><td>yes</td><td class=n>254</td><td class=n>42</td><td class=n>42</td><td class=n>1</td><td class=n>0</td></tr><tr><td>Executive v1</td><td>yes</td><td class=n>254</td><td class=n>137</td><td class=n>124</td><td class=n>37</td><td class=n>13</td></tr><tr><td>Executive v2, original run</td><td>yes</td><td class=n>256</td><td class=n>238</td><td class=n>210</td><td class=n>88</td><td class=n>28</td></tr><tr><td>Executive v2, retrained with the same recipe</td><td>yes</td><td class=n>256</td><td class=n>247</td><td class=n>219</td><td class=n>91</td><td class=n>28</td></tr></tbody></table></div>
+<p class="setup">Setup</p>
+<ul><li>Items: the same 256 test missions as Experiment 5, same greedy decoding, same 512-token limit, scored by the same simulator</li><li>Rule: two lines of code that sort the object names and write one transfer per object. A second version uses a seeded random order and completes 79 of 256</li><li>Examples: three solved training missions, drawn separately for every test mission with a fixed seed</li><li>Shuffled-order adapter: the executive recipe and data, but every training program lists the correct deliveries in a random order that ignores the before pairs</li><li>Design: one run per arm, with the comparison order written down on November 23, 2026, before any arm was run</li><li>Compute: one NVIDIA GH200 GPU, 7.7 GPU hours for the four model arms. The rule runs in seconds on a laptop</li></ul>
+<p>The rule gets a third of the missions because of how the test set is built: one of the five constraint generators produces independent goals, and the fan-out and fan-in generators fix only the first or the last delivery, so a fair share of missions can be solved without reading the rules. That puts the first executive in a different light, since on missions with six to eight objects it scored 37 of 96, barely above the 30 that a rule with no model gets. The retrained second executive scored 91, and paired by mission over all 256 its gap over the rule is 62.9 percentage points, with a 95% interval of 56.5 to 68.5.</p>
+<p>The executive reproduces, though not character for character as the block author did. The retrained model completed 219 of the 224 ordinary missions against 210 in the original run, and the two runs agree on 228 of the 256 programs. The rerun solved 15 missions the original missed and the original solved 6 the rerun missed, a difference of 3.5 percentage points with a 95% interval of -0.1 to 7.4 (p = 0.08). Every disagreement is on a mission with six to eight objects, and on three to five objects both runs are perfect. Both runs used the same seeds on different hardware, so this is our first look at how much the result moves between runs, and it is about nine missions.</p>
+<p>Examples teach the language and stop there. The prompted model wrote a valid program 255 times out of 256 and listed every object exactly once in 213 of them, but in 193 of those it listed the objects in alphabetical order, which is the rule above written by a language model. It completes 75 missions against the rule's 86, and its gap to the retrained executive is 67.2 percentage points, with a 95% interval of 60.9 to 72.5. In Experiment 3 the same comparison was 14.6.</p>
+<p>The shuffled-order adapter did something we did not predict. We expected it to land near the rule, since it knows the language and the goals and only lacks the ordering, and on missions with three to five objects, the lengths it trained on, that is what happened: it delivered every object in all 96 and the order was legal in 41, about what chance gives. On longer missions it fell apart, writing 5.0, 5.9 and 6.7 transfers on average for six, seven and eight objects, and across the 160 missions with six to eight objects (the three long panels plus the renamed and jammed ones) it named every object in only 1 program. Here is one eight-object mission, where it wrote six transfers and went home with two objects still on the table:</p>
+<pre><code>transfer part_ohaz60 to site_1389
+transfer obj_fcsu53 to site_1737
+transfer sample_sdkf23 to site_2687
+transfer part_dneh63 to site_2377
+transfer part_osbd31 to site_8817
+transfer part_slgw26 to site_3555
+move_to home</code></pre>
+<p>The retrained executive, taught on the same missions with the planner's order, named every object in 157 of those same 160 programs, even though both adapters saw only two to five objects in training. It seems that learning the planner's rule is what lets the executive keep going past the lengths it trained on, because a model that learned to emit deliveries in no particular order has nothing to tell it which objects are left.</p>
+<figure class="viz-root mr" id="mission-replay" aria-label="Animation: one eight-object mission run by four planners">
+<style>
+.viz-root figcaption{font-size:15px;line-height:1.45;margin:0 0 12px}
+.viz-root figcaption b{font-weight:600}
+.viz-root .sub{color:var(--text-secondary);font-size:13px}
+.mr-controls{display:flex;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+.mr-controls button{font:inherit;font-size:13px;padding:5px 12px;border-radius:6px;border:1px solid var(--axis);background:var(--surface-1);color:var(--text-primary);cursor:pointer}
+.mr-controls button:hover{background:var(--plane)}
+.mr-controls input[type=range]{flex:1;min-width:140px;accent-color:var(--series-1)}
+.mr-controls .mr-clock{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:74px;text-align:right}
+.mr-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.mr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:460px){.mr-grid{grid-template-columns:1fr}}
+.mr-panel{display:flex;flex-direction:column}
+.mr-panel h4{font-size:14px;font-weight:600;margin:0 0 2px;min-height:2.6em;line-height:1.3;display:flex;align-items:flex-end}
+.mr-panel .sub{margin:0 0 6px;min-height:4.3em;line-height:1.4}
+.mr-panel svg{width:100%;height:auto;display:block;background:var(--plane);border-radius:6px}
+.mr-order{margin-top:8px;font-size:12px;color:var(--text-secondary);min-height:44px;line-height:1.9}
+.mr-chip{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--axis);border-radius:10px;padding:0 6px;margin:0 3px 3px 0;font-variant-numeric:tabular-nums;color:var(--text-primary);background:var(--surface-1)}
+.mr-chip i{font-style:normal;font-weight:700}
+.mr-chip.ok i{color:var(--good)} .mr-chip.bad i{color:var(--critical)} .mr-chip.left i{color:var(--serious)}
+.mr-verdict{font-size:13px;font-weight:600;min-height:20px;margin-top:2px}
+.mr-verdict span{font-weight:700}
+.mr-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);margin-top:12px}
+.mr-legend .k{display:inline-flex;align-items:center;gap:6px}
+.mr-legend svg{width:16px;height:16px}
+.viz-root details{margin-top:12px;font-size:13px}
+.viz-root details summary{cursor:pointer;color:var(--text-secondary)}
+.viz-root table{border-collapse:collapse;margin-top:8px;font-size:13px}
+.viz-root th,.viz-root td{border-bottom:1px solid var(--grid);padding:5px 10px;text-align:left}
+.viz-root td.num,.viz-root th.num{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<figcaption><b>One mission, four planners.</b> Eight objects start on the left and each has a goal site on the right. The rules chain them, so they must be delivered in the order 1 to 8. Only the trained executive does it. <span class="sub">Replayed in the project's simulator from the programs each planner actually wrote.</span></figcaption>
+<div class="mr-controls">
+  <button type="button" class="mr-play" aria-label="Pause">Pause</button>
+  <button type="button" class="mr-restart">Restart</button>
+  <input type="range" class="mr-scrub" min="0" value="0" aria-label="Position in the replay">
+  <span class="mr-clock"></span>
+</div>
+<div class="mr-grid"></div>
+<div class="mr-legend">
+  <span class="k"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="var(--surface-1)" stroke="var(--text-secondary)" stroke-width="1.5"/></svg>waiting</span>
+  <span class="k"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="var(--good)"/></svg>&#10003; delivered in order</span>
+  <span class="k"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="var(--critical)"/></svg>&#10005; delivered too early</span>
+  <span class="k"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="var(--surface-1)" stroke="var(--serious)" stroke-width="3"/></svg>! left behind</span>
+  <span class="k"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="var(--text-primary)" stroke-width="2"/></svg>gripper</span>
+</div>
+<details><summary>Table view</summary><table class="mr-table"><thead><tr><th>Planner</th><th>Delivery order</th><th class="num">Too early</th><th class="num">Left behind</th><th>Result</th></tr></thead><tbody></tbody></table></details>
+<script type="application/json" class="mr-data">{"mission":"0ad4fc5fc5d7","home":[-0.8,-0.8],"objects":[{"name":"sample_qfvc24","n":1,"start":[-0.333,0.212],"goal":[0.296,0.216],"site":"site_5155"},{"name":"sample_ziwj28","n":2,"start":[-0.699,-0.22],"goal":[0.275,0.615],"site":"site_9555"},{"name":"part_ldjw26","n":3,"start":[-0.692,-0.624],"goal":[0.626,0.61],"site":"site_5089"},{"name":"part_ciny40","n":4,"start":[-0.356,-0.618],"goal":[0.317,-0.206],"site":"site_4591"},{"name":"sample_mkce84","n":5,"start":[-0.687,0.578],"goal":[0.651,-0.197],"site":"site_6698"},{"name":"obj_yuhh64","n":6,"start":[-0.337,-0.175],"goal":[0.645,-0.582],"site":"site_4728"},{"name":"obj_srxr48","n":7,"start":[-0.697,0.209],"goal":[0.283,-0.617],"site":"site_7108"},{"name":"sample_qckj47","n":8,"start":[-0.332,0.612],"goal":[0.645,0.199],"site":"site_4454"}],"arms":[{"key":"floor_alphabetical","title":"Rule, no model","sub":"Alphabetical order. Ignores the ordering rules.","program":["transfer obj_srxr48 to site_7108","transfer obj_yuhh64 to site_4728","transfer part_ciny40 to site_4591","transfer part_ldjw26 to site_5089","transfer sample_mkce84 to site_6698","transfer sample_qckj47 to site_4454","transfer sample_qfvc24 to site_5155","transfer sample_ziwj28 to site_9555","move_to home"],"ticks":[[-0.73,-0.73,-1],[-0.706,-0.66,-1],[-0.699,-0.59,-1],[-0.698,-0.52,-1],[-0.697,-0.45,-1],[-0.697,-0.38,-1],[-0.697,-0.31,-1],[-0.697,-0.24,-1],[-0.697,-0.17,-1],[-0.697,-0.1,-1],[-0.697,-0.03,-1],[-0.697,0.04,-1],[-0.697,0.11,-1],[-0.697,0.18,-1],[-0.697,0.18,-1],[-0.697,0.18,6],[-0.627,0.11,6],[-0.557,0.04,6],[-0.487,-0.03,6],[-0.417,-0.1,6],[-0.347,-0.17,6],[-0.277,-0.24,6],[-0.207,-0.31,6],[-0.137,-0.38,6],[-0.067,-0.45,6],[0.003,-0.52,6],[0.073,-0.59,6],[0.143,-0.61,6],[0.213,-0.615,6],[0.264,-0.617,6],[0.264,-0.617,6],[0.264,-0.617,-1],[0.194,-0.547,-1],[0.124,-0.477,-1],[0.054,-0.407,-1],[-0.016,-0.337,-1],[-0.086,-0.267,-1],[-0.156,-0.2,-1],[-0.226,-0.182,-1],[-0.296,-0.177,-1],[-0.326,-0.176,-1],[-0.326,-0.176,-1],[-0.326,-0.176,5],[-0.256,-0.246,5],[-0.186,-0.316,5],[-0.116,-0.386,5],[-0.046,-0.456,5],[0.024,-0.526,5],[0.094,-0.567,5],[0.164,-0.578,5],[0.234,-0.581,5],[0.304,-0.582,5],[0.374,-0.582,5],[0.444,-0.582,5],[0.514,-0.582,5],[0.584,-0.582,5],[0.629,-0.582,5],[0.629,-0.582,5],[0.629,-0.582,-1],[0.559,-0.608,-1],[0.489,-0.616,-1],[0.419,-0.617,-1],[0.349,-0.618,-1],[0.279,-0.618,-1],[0.209,-0.618,-1],[0.139,-0.618,-1],[0.069,-0.618,-1],[-0.001,-0.618,-1],[-0.071,-0.618,-1],[-0.141,-0.618,-1],[-0.211,-0.618,-1],[-0.281,-0.618,-1],[-0.336,-0.618,-1],[-0.336,-0.618,-1],[-0.336,-0.618,3],[-0.266,-0.548,3],[-0.196,-0.478,3],[-0.126,-0.408,3],[-0.056,-0.338,3],[0.014,-0.268,3],[0.084,-0.223,3],[0.154,-0.21,3],[0.224,-0.207,3],[0.292,-0.206,3],[0.292,-0.206,3],[0.292,-0.206,-1],[0.222,-0.276,-1],[0.152,-0.346,-1],[0.082,-0.416,-1],[0.012,-0.486,-1],[-0.058,-0.556,-1],[-0.128,-0.606,-1],[-0.198,-0.619,-1],[-0.268,-0.623,-1],[-0.338,-0.624,-1],[-0.408,-0.624,-1],[-0.478,-0.624,-1],[-0.548,-0.624,-1],[-0.618,-0.624,-1],[-0.672,-0.624,-1],[-0.672,-0.624,-1],[-0.672,-0.624,2],[-0.602,-0.554,2],[-0.532,-0.484,2],[-0.462,-0.414,2],[-0.392,-0.344,2],[-0.322,-0.274,2],[-0.252,-0.204,2],[-0.182,-0.134,2],[-0.112,-0.064,2],[-0.042,0.006,2],[0.028,0.076,2],[0.098,0.146,2],[0.168,0.216,2],[0.238,0.286,2],[0.308,0.356,2],[0.378,0.426,2],[0.448,0.496,2],[0.518,0.566,2],[0.588,0.598,2],[0.616,0.607,2],[0.616,0.607,2],[0.616,0.607,-1],[0.546,0.585,-1],[0.476,0.58,-1],[0.406,0.578,-1],[0.336,0.578,-1],[0.266,0.578,-1],[0.196,0.578,-1],[0.126,0.578,-1],[0.056,0.578,-1],[-0.014,0.578,-1],[-0.084,0.578,-1],[-0.154,0.578,-1],[-0.224,0.578,-1],[-0.294,0.578,-1],[-0.364,0.578,-1],[-0.434,0.578,-1],[-0.504,0.578,-1],[-0.574,0.578,-1],[-0.644,0.578,-1],[-0.675,0.578,-1],[-0.675,0.578,-1],[-0.675,0.578,4],[-0.605,0.508,4],[-0.535,0.438,4],[-0.465,0.368,4],[-0.395,0.298,4],[-0.325,0.228,4],[-0.255,0.158,4],[-0.185,0.088,4],[-0.115,0.018,4],[-0.045,-0.052,4],[0.025,-0.122,4],[0.095,-0.177,4],[0.165,-0.191,4],[0.235,-0.195,4],[0.305,-0.196,4],[0.375,-0.196,4],[0.445,-0.196,4],[0.515,-0.196,4],[0.585,-0.196,4],[0.633,-0.196,4],[0.633,-0.196,4],[0.633,-0.196,-1],[0.563,-0.126,-1],[0.493,-0.056,-1],[0.423,0.014,-1],[0.353,0.084,-1],[0.283,0.154,-1],[0.213,0.224,-1],[0.143,0.294,-1],[0.073,0.364,-1],[0.003,0.434,-1],[-0.067,0.504,-1],[-0.137,0.574,-1],[-0.207,0.602,-1],[-0.277,0.609,-1],[-0.317,0.611,-1],[-0.317,0.611,-1],[-0.317,0.611,7],[-0.247,0.541,7],[-0.177,0.471,7],[-0.107,0.401,7],[-0.037,0.331,7],[0.033,0.261,7],[0.103,0.215,7],[0.173,0.203,7],[0.243,0.2,7],[0.313,0.199,7],[0.383,0.199,7],[0.453,0.199,7],[0.523,0.199,7],[0.593,0.199,7],[0.631,0.199,7],[0.631,0.199,7],[0.631,0.199,-1],[0.561,0.208,-1],[0.491,0.211,-1],[0.421,0.212,-1],[0.351,0.212,-1],[0.281,0.212,-1],[0.211,0.212,-1],[0.141,0.212,-1],[0.071,0.212,-1],[0.001,0.212,-1],[-0.069,0.212,-1],[-0.139,0.212,-1],[-0.209,0.212,-1],[-0.279,0.212,-1],[-0.318,0.212,-1],[-0.318,0.212,-1],[-0.318,0.212,0],[-0.248,0.215,0],[-0.178,0.215,0],[-0.108,0.216,0],[-0.038,0.216,0],[0.032,0.216,0],[0.102,0.216,0],[0.172,0.216,0],[0.242,0.216,0],[0.281,0.216,0],[0.281,0.216,0],[0.281,0.216,-1],[0.211,0.146,-1],[0.141,0.076,-1],[0.071,0.006,-1],[0.001,-0.064,-1],[-0.069,-0.134,-1],[-0.139,-0.197,-1],[-0.209,-0.214,-1],[-0.279,-0.219,-1],[-0.349,-0.22,-1],[-0.419,-0.22,-1],[-0.489,-0.22,-1],[-0.559,-0.22,-1],[-0.629,-0.22,-1],[-0.68,-0.22,-1],[-0.68,-0.22,-1],[-0.68,-0.22,1],[-0.61,-0.15,1],[-0.54,-0.08,1],[-0.47,-0.01,1],[-0.4,0.06,1],[-0.33,0.13,1],[-0.26,0.2,1],[-0.19,0.27,1],[-0.12,0.34,1],[-0.05,0.41,1],[0.02,0.48,1],[0.09,0.55,1],[0.16,0.598,1],[0.23,0.611,1],[0.263,0.614,1],[0.263,0.614,1],[0.263,0.614,-1],[0.193,0.544,-1],[0.123,0.474,-1],[0.053,0.404,-1],[-0.017,0.334,-1],[-0.087,0.264,-1],[-0.157,0.194,-1],[-0.227,0.124,-1],[-0.297,0.054,-1],[-0.367,-0.016,-1],[-0.437,-0.086,-1],[-0.507,-0.156,-1],[-0.577,-0.226,-1],[-0.647,-0.296,-1],[-0.717,-0.366,-1],[-0.778,-0.436,-1],[-0.794,-0.506,-1],[-0.798,-0.576,-1],[-0.8,-0.646,-1],[-0.8,-0.716,-1],[-0.8,-0.777,-1],[-0.8,-0.777,-1]],"deliveries":[{"o":6,"t":31,"ok":false},{"o":5,"t":58,"ok":false},{"o":3,"t":85,"ok":false},{"o":2,"t":122,"ok":false},{"o":4,"t":164,"ok":true},{"o":7,"t":196,"ok":true},{"o":0,"t":223,"ok":true},{"o":1,"t":255,"ok":true}],"missing":[],"success":false,"verdict":"4 delivered out of order"},{"key":"fewshot","title":"Qwen + 3 examples","sub":"No training. Three solved missions in the prompt.","program":["transfer obj_srxr48 to site_7108","transfer obj_yuhh64 to site_4728","transfer part_ciny40 to site_4591","transfer part_ldjw26 to site_5089","transfer sample_mkce84 to site_6698","transfer sample_qckj47 to site_4454","transfer sample_qfvc24 to site_5155","transfer sample_ziwj28 to site_9555","move_to home"],"ticks":[[-0.73,-0.73,-1],[-0.706,-0.66,-1],[-0.699,-0.59,-1],[-0.698,-0.52,-1],[-0.697,-0.45,-1],[-0.697,-0.38,-1],[-0.697,-0.31,-1],[-0.697,-0.24,-1],[-0.697,-0.17,-1],[-0.697,-0.1,-1],[-0.697,-0.03,-1],[-0.697,0.04,-1],[-0.697,0.11,-1],[-0.697,0.18,-1],[-0.697,0.18,-1],[-0.697,0.18,6],[-0.627,0.11,6],[-0.557,0.04,6],[-0.487,-0.03,6],[-0.417,-0.1,6],[-0.347,-0.17,6],[-0.277,-0.24,6],[-0.207,-0.31,6],[-0.137,-0.38,6],[-0.067,-0.45,6],[0.003,-0.52,6],[0.073,-0.59,6],[0.143,-0.61,6],[0.213,-0.615,6],[0.264,-0.617,6],[0.264,-0.617,6],[0.264,-0.617,-1],[0.194,-0.547,-1],[0.124,-0.477,-1],[0.054,-0.407,-1],[-0.016,-0.337,-1],[-0.086,-0.267,-1],[-0.156,-0.2,-1],[-0.226,-0.182,-1],[-0.296,-0.177,-1],[-0.326,-0.176,-1],[-0.326,-0.176,-1],[-0.326,-0.176,5],[-0.256,-0.246,5],[-0.186,-0.316,5],[-0.116,-0.386,5],[-0.046,-0.456,5],[0.024,-0.526,5],[0.094,-0.567,5],[0.164,-0.578,5],[0.234,-0.581,5],[0.304,-0.582,5],[0.374,-0.582,5],[0.444,-0.582,5],[0.514,-0.582,5],[0.584,-0.582,5],[0.629,-0.582,5],[0.629,-0.582,5],[0.629,-0.582,-1],[0.559,-0.608,-1],[0.489,-0.616,-1],[0.419,-0.617,-1],[0.349,-0.618,-1],[0.279,-0.618,-1],[0.209,-0.618,-1],[0.139,-0.618,-1],[0.069,-0.618,-1],[-0.001,-0.618,-1],[-0.071,-0.618,-1],[-0.141,-0.618,-1],[-0.211,-0.618,-1],[-0.281,-0.618,-1],[-0.336,-0.618,-1],[-0.336,-0.618,-1],[-0.336,-0.618,3],[-0.266,-0.548,3],[-0.196,-0.478,3],[-0.126,-0.408,3],[-0.056,-0.338,3],[0.014,-0.268,3],[0.084,-0.223,3],[0.154,-0.21,3],[0.224,-0.207,3],[0.292,-0.206,3],[0.292,-0.206,3],[0.292,-0.206,-1],[0.222,-0.276,-1],[0.152,-0.346,-1],[0.082,-0.416,-1],[0.012,-0.486,-1],[-0.058,-0.556,-1],[-0.128,-0.606,-1],[-0.198,-0.619,-1],[-0.268,-0.623,-1],[-0.338,-0.624,-1],[-0.408,-0.624,-1],[-0.478,-0.624,-1],[-0.548,-0.624,-1],[-0.618,-0.624,-1],[-0.672,-0.624,-1],[-0.672,-0.624,-1],[-0.672,-0.624,2],[-0.602,-0.554,2],[-0.532,-0.484,2],[-0.462,-0.414,2],[-0.392,-0.344,2],[-0.322,-0.274,2],[-0.252,-0.204,2],[-0.182,-0.134,2],[-0.112,-0.064,2],[-0.042,0.006,2],[0.028,0.076,2],[0.098,0.146,2],[0.168,0.216,2],[0.238,0.286,2],[0.308,0.356,2],[0.378,0.426,2],[0.448,0.496,2],[0.518,0.566,2],[0.588,0.598,2],[0.616,0.607,2],[0.616,0.607,2],[0.616,0.607,-1],[0.546,0.585,-1],[0.476,0.58,-1],[0.406,0.578,-1],[0.336,0.578,-1],[0.266,0.578,-1],[0.196,0.578,-1],[0.126,0.578,-1],[0.056,0.578,-1],[-0.014,0.578,-1],[-0.084,0.578,-1],[-0.154,0.578,-1],[-0.224,0.578,-1],[-0.294,0.578,-1],[-0.364,0.578,-1],[-0.434,0.578,-1],[-0.504,0.578,-1],[-0.574,0.578,-1],[-0.644,0.578,-1],[-0.675,0.578,-1],[-0.675,0.578,-1],[-0.675,0.578,4],[-0.605,0.508,4],[-0.535,0.438,4],[-0.465,0.368,4],[-0.395,0.298,4],[-0.325,0.228,4],[-0.255,0.158,4],[-0.185,0.088,4],[-0.115,0.018,4],[-0.045,-0.052,4],[0.025,-0.122,4],[0.095,-0.177,4],[0.165,-0.191,4],[0.235,-0.195,4],[0.305,-0.196,4],[0.375,-0.196,4],[0.445,-0.196,4],[0.515,-0.196,4],[0.585,-0.196,4],[0.633,-0.196,4],[0.633,-0.196,4],[0.633,-0.196,-1],[0.563,-0.126,-1],[0.493,-0.056,-1],[0.423,0.014,-1],[0.353,0.084,-1],[0.283,0.154,-1],[0.213,0.224,-1],[0.143,0.294,-1],[0.073,0.364,-1],[0.003,0.434,-1],[-0.067,0.504,-1],[-0.137,0.574,-1],[-0.207,0.602,-1],[-0.277,0.609,-1],[-0.317,0.611,-1],[-0.317,0.611,-1],[-0.317,0.611,7],[-0.247,0.541,7],[-0.177,0.471,7],[-0.107,0.401,7],[-0.037,0.331,7],[0.033,0.261,7],[0.103,0.215,7],[0.173,0.203,7],[0.243,0.2,7],[0.313,0.199,7],[0.383,0.199,7],[0.453,0.199,7],[0.523,0.199,7],[0.593,0.199,7],[0.631,0.199,7],[0.631,0.199,7],[0.631,0.199,-1],[0.561,0.208,-1],[0.491,0.211,-1],[0.421,0.212,-1],[0.351,0.212,-1],[0.281,0.212,-1],[0.211,0.212,-1],[0.141,0.212,-1],[0.071,0.212,-1],[0.001,0.212,-1],[-0.069,0.212,-1],[-0.139,0.212,-1],[-0.209,0.212,-1],[-0.279,0.212,-1],[-0.318,0.212,-1],[-0.318,0.212,-1],[-0.318,0.212,0],[-0.248,0.215,0],[-0.178,0.215,0],[-0.108,0.216,0],[-0.038,0.216,0],[0.032,0.216,0],[0.102,0.216,0],[0.172,0.216,0],[0.242,0.216,0],[0.281,0.216,0],[0.281,0.216,0],[0.281,0.216,-1],[0.211,0.146,-1],[0.141,0.076,-1],[0.071,0.006,-1],[0.001,-0.064,-1],[-0.069,-0.134,-1],[-0.139,-0.197,-1],[-0.209,-0.214,-1],[-0.279,-0.219,-1],[-0.349,-0.22,-1],[-0.419,-0.22,-1],[-0.489,-0.22,-1],[-0.559,-0.22,-1],[-0.629,-0.22,-1],[-0.68,-0.22,-1],[-0.68,-0.22,-1],[-0.68,-0.22,1],[-0.61,-0.15,1],[-0.54,-0.08,1],[-0.47,-0.01,1],[-0.4,0.06,1],[-0.33,0.13,1],[-0.26,0.2,1],[-0.19,0.27,1],[-0.12,0.34,1],[-0.05,0.41,1],[0.02,0.48,1],[0.09,0.55,1],[0.16,0.598,1],[0.23,0.611,1],[0.263,0.614,1],[0.263,0.614,1],[0.263,0.614,-1],[0.193,0.544,-1],[0.123,0.474,-1],[0.053,0.404,-1],[-0.017,0.334,-1],[-0.087,0.264,-1],[-0.157,0.194,-1],[-0.227,0.124,-1],[-0.297,0.054,-1],[-0.367,-0.016,-1],[-0.437,-0.086,-1],[-0.507,-0.156,-1],[-0.577,-0.226,-1],[-0.647,-0.296,-1],[-0.717,-0.366,-1],[-0.778,-0.436,-1],[-0.794,-0.506,-1],[-0.798,-0.576,-1],[-0.8,-0.646,-1],[-0.8,-0.716,-1],[-0.8,-0.777,-1],[-0.8,-0.777,-1]],"deliveries":[{"o":6,"t":31,"ok":false},{"o":5,"t":58,"ok":false},{"o":3,"t":85,"ok":false},{"o":2,"t":122,"ok":false},{"o":4,"t":164,"ok":true},{"o":7,"t":196,"ok":true},{"o":0,"t":223,"ok":true},{"o":1,"t":255,"ok":true}],"missing":[],"success":false,"verdict":"4 delivered out of order"},{"key":"order_blind","title":"Shuffled-order training","sub":"Learned the language and the goals, not the order.","program":["transfer sample_ziwj28 to site_9555","transfer part_ldjw26 to site_5089","transfer obj_srxr48 to site_7108","transfer sample_qfvc24 to site_5155","transfer sample_mkce84 to site_6698","transfer part_ciny40 to site_4591","move_to home"],"ticks":[[-0.73,-0.73,-1],[-0.707,-0.66,-1],[-0.701,-0.59,-1],[-0.699,-0.52,-1],[-0.699,-0.45,-1],[-0.699,-0.38,-1],[-0.699,-0.31,-1],[-0.699,-0.245,-1],[-0.699,-0.245,-1],[-0.699,-0.245,1],[-0.629,-0.175,1],[-0.559,-0.105,1],[-0.489,-0.035,1],[-0.419,0.035,1],[-0.349,0.105,1],[-0.279,0.175,1],[-0.209,0.245,1],[-0.139,0.315,1],[-0.069,0.385,1],[0.001,0.455,1],[0.071,0.525,1],[0.141,0.591,1],[0.211,0.609,1],[0.258,0.614,1],[0.258,0.614,1],[0.258,0.614,-1],[0.188,0.544,-1],[0.118,0.474,-1],[0.048,0.404,-1],[-0.022,0.334,-1],[-0.092,0.264,-1],[-0.162,0.194,-1],[-0.232,0.124,-1],[-0.302,0.054,-1],[-0.372,-0.016,-1],[-0.442,-0.086,-1],[-0.512,-0.156,-1],[-0.582,-0.226,-1],[-0.652,-0.296,-1],[-0.681,-0.366,-1],[-0.689,-0.436,-1],[-0.691,-0.506,-1],[-0.692,-0.576,-1],[-0.692,-0.611,-1],[-0.692,-0.611,-1],[-0.692,-0.611,2],[-0.622,-0.541,2],[-0.552,-0.471,2],[-0.482,-0.401,2],[-0.412,-0.331,2],[-0.342,-0.261,2],[-0.272,-0.191,2],[-0.202,-0.121,2],[-0.132,-0.051,2],[-0.062,0.019,2],[0.008,0.089,2],[0.078,0.159,2],[0.148,0.229,2],[0.218,0.299,2],[0.288,0.369,2],[0.358,0.439,2],[0.428,0.509,2],[0.498,0.579,2],[0.568,0.602,2],[0.611,0.608,2],[0.611,0.608,2],[0.611,0.608,-1],[0.541,0.538,-1],[0.471,0.468,-1],[0.401,0.398,-1],[0.331,0.328,-1],[0.261,0.258,-1],[0.191,0.222,-1],[0.121,0.213,-1],[0.051,0.21,-1],[-0.019,0.21,-1],[-0.089,0.209,-1],[-0.159,0.209,-1],[-0.229,0.209,-1],[-0.299,0.209,-1],[-0.369,0.209,-1],[-0.439,0.209,-1],[-0.509,0.209,-1],[-0.579,0.209,-1],[-0.649,0.209,-1],[-0.684,0.209,-1],[-0.684,0.209,-1],[-0.684,0.209,6],[-0.614,0.139,6],[-0.544,0.069,6],[-0.474,-0.001,6],[-0.404,-0.071,6],[-0.334,-0.141,6],[-0.264,-0.211,6],[-0.194,-0.281,6],[-0.124,-0.351,6],[-0.054,-0.421,6],[0.016,-0.491,6],[0.086,-0.561,6],[0.156,-0.602,6],[0.226,-0.613,6],[0.267,-0.616,6],[0.267,-0.616,6],[0.267,-0.616,-1],[0.197,-0.546,-1],[0.127,-0.476,-1],[0.057,-0.406,-1],[-0.013,-0.336,-1],[-0.083,-0.266,-1],[-0.153,-0.196,-1],[-0.223,-0.126,-1],[-0.293,-0.056,-1],[-0.322,0.014,-1],[-0.33,0.084,-1],[-0.332,0.154,-1],[-0.332,0.196,-1],[-0.332,0.196,-1],[-0.332,0.196,0],[-0.262,0.21,0],[-0.192,0.214,0],[-0.122,0.215,0],[-0.052,0.215,0],[0.018,0.216,0],[0.088,0.216,0],[0.158,0.216,0],[0.228,0.216,0],[0.277,0.216,0],[0.277,0.216,0],[0.277,0.216,-1],[0.207,0.286,-1],[0.137,0.356,-1],[0.067,0.426,-1],[-0.003,0.496,-1],[-0.073,0.555,-1],[-0.143,0.572,-1],[-0.213,0.576,-1],[-0.283,0.577,-1],[-0.353,0.577,-1],[-0.423,0.577,-1],[-0.493,0.577,-1],[-0.563,0.577,-1],[-0.633,0.577,-1],[-0.672,0.577,-1],[-0.672,0.577,-1],[-0.672,0.577,4],[-0.602,0.507,4],[-0.532,0.437,4],[-0.462,0.367,4],[-0.392,0.297,4],[-0.322,0.227,4],[-0.252,0.157,4],[-0.182,0.087,4],[-0.112,0.017,4],[-0.042,-0.053,4],[0.028,-0.123,4],[0.098,-0.177,4],[0.168,-0.191,4],[0.238,-0.195,4],[0.308,-0.196,4],[0.378,-0.196,4],[0.448,-0.196,4],[0.518,-0.196,4],[0.588,-0.196,4],[0.634,-0.196,4],[0.634,-0.196,4],[0.634,-0.196,-1],[0.564,-0.266,-1],[0.494,-0.336,-1],[0.424,-0.406,-1],[0.354,-0.476,-1],[0.284,-0.546,-1],[0.214,-0.599,-1],[0.144,-0.613,-1],[0.074,-0.617,-1],[0.004,-0.618,-1],[-0.066,-0.618,-1],[-0.136,-0.618,-1],[-0.206,-0.618,-1],[-0.276,-0.618,-1],[-0.335,-0.618,-1],[-0.335,-0.618,-1],[-0.335,-0.618,3],[-0.265,-0.548,3],[-0.195,-0.478,3],[-0.125,-0.408,3],[-0.055,-0.338,3],[0.015,-0.268,3],[0.085,-0.223,3],[0.155,-0.21,3],[0.225,-0.207,3],[0.292,-0.206,3],[0.292,-0.206,3],[0.292,-0.206,-1],[0.222,-0.276,-1],[0.152,-0.346,-1],[0.082,-0.416,-1],[0.012,-0.486,-1],[-0.058,-0.556,-1],[-0.128,-0.626,-1],[-0.198,-0.696,-1],[-0.268,-0.766,-1],[-0.338,-0.791,-1],[-0.408,-0.798,-1],[-0.478,-0.799,-1],[-0.548,-0.8,-1],[-0.618,-0.8,-1],[-0.688,-0.8,-1],[-0.758,-0.8,-1],[-0.789,-0.8,-1],[-0.789,-0.8,-1]],"deliveries":[{"o":1,"t":25,"ok":false},{"o":2,"t":66,"ok":true},{"o":6,"t":103,"ok":false},{"o":0,"t":128,"ok":true},{"o":4,"t":165,"ok":false},{"o":3,"t":192,"ok":true}],"missing":[5,7],"success":false,"verdict":"2 left behind, 3 out of order"},{"key":"repro","title":"Trained executive","sub":"The published recipe, retrained.","program":["transfer sample_qfvc24 to site_5155","transfer sample_ziwj28 to site_9555","transfer part_ldjw26 to site_5089","transfer part_ciny40 to site_4591","transfer sample_mkce84 to site_6698","transfer obj_yuhh64 to site_4728","transfer obj_srxr48 to site_7108","transfer sample_qckj47 to site_4454","move_to home"],"ticks":[[-0.73,-0.73,-1],[-0.66,-0.66,-1],[-0.59,-0.59,-1],[-0.52,-0.52,-1],[-0.45,-0.45,-1],[-0.38,-0.38,-1],[-0.345,-0.31,-1],[-0.336,-0.24,-1],[-0.334,-0.17,-1],[-0.333,-0.1,-1],[-0.333,-0.03,-1],[-0.333,0.04,-1],[-0.333,0.11,-1],[-0.333,0.18,-1],[-0.333,0.18,-1],[-0.333,0.18,0],[-0.263,0.206,0],[-0.193,0.213,0],[-0.123,0.215,0],[-0.053,0.215,0],[0.017,0.216,0],[0.087,0.216,0],[0.157,0.216,0],[0.227,0.216,0],[0.277,0.216,0],[0.277,0.216,0],[0.277,0.216,-1],[0.207,0.146,-1],[0.137,0.076,-1],[0.067,0.006,-1],[-0.003,-0.064,-1],[-0.073,-0.134,-1],[-0.143,-0.197,-1],[-0.213,-0.214,-1],[-0.283,-0.219,-1],[-0.353,-0.22,-1],[-0.423,-0.22,-1],[-0.493,-0.22,-1],[-0.563,-0.22,-1],[-0.633,-0.22,-1],[-0.681,-0.22,-1],[-0.681,-0.22,-1],[-0.681,-0.22,1],[-0.611,-0.15,1],[-0.541,-0.08,1],[-0.471,-0.01,1],[-0.401,0.06,1],[-0.331,0.13,1],[-0.261,0.2,1],[-0.191,0.27,1],[-0.121,0.34,1],[-0.051,0.41,1],[0.019,0.48,1],[0.089,0.55,1],[0.159,0.598,1],[0.229,0.611,1],[0.263,0.614,1],[0.263,0.614,1],[0.263,0.614,-1],[0.193,0.544,-1],[0.123,0.474,-1],[0.053,0.404,-1],[-0.017,0.334,-1],[-0.087,0.264,-1],[-0.157,0.194,-1],[-0.227,0.124,-1],[-0.297,0.054,-1],[-0.367,-0.016,-1],[-0.437,-0.086,-1],[-0.507,-0.156,-1],[-0.577,-0.226,-1],[-0.647,-0.296,-1],[-0.68,-0.366,-1],[-0.689,-0.436,-1],[-0.691,-0.506,-1],[-0.692,-0.576,-1],[-0.692,-0.611,-1],[-0.692,-0.611,-1],[-0.692,-0.611,2],[-0.622,-0.541,2],[-0.552,-0.471,2],[-0.482,-0.401,2],[-0.412,-0.331,2],[-0.342,-0.261,2],[-0.272,-0.191,2],[-0.202,-0.121,2],[-0.132,-0.051,2],[-0.062,0.019,2],[0.008,0.089,2],[0.078,0.159,2],[0.148,0.229,2],[0.218,0.299,2],[0.288,0.369,2],[0.358,0.439,2],[0.428,0.509,2],[0.498,0.579,2],[0.568,0.602,2],[0.611,0.608,2],[0.611,0.608,2],[0.611,0.608,-1],[0.541,0.538,-1],[0.471,0.468,-1],[0.401,0.398,-1],[0.331,0.328,-1],[0.261,0.258,-1],[0.191,0.188,-1],[0.121,0.118,-1],[0.051,0.048,-1],[-0.019,-0.022,-1],[-0.089,-0.092,-1],[-0.159,-0.162,-1],[-0.229,-0.232,-1],[-0.299,-0.302,-1],[-0.341,-0.372,-1],[-0.352,-0.442,-1],[-0.355,-0.512,-1],[-0.356,-0.582,-1],[-0.356,-0.582,-1],[-0.356,-0.582,3],[-0.286,-0.512,3],[-0.216,-0.442,3],[-0.146,-0.372,3],[-0.076,-0.302,3],[-0.006,-0.232,3],[0.064,-0.213,3],[0.134,-0.208,3],[0.204,-0.206,3],[0.274,-0.206,3],[0.305,-0.206,3],[0.305,-0.206,3],[0.305,-0.206,-1],[0.235,-0.136,-1],[0.165,-0.066,-1],[0.095,0.004,-1],[0.025,0.074,-1],[-0.045,0.144,-1],[-0.115,0.214,-1],[-0.185,0.284,-1],[-0.255,0.354,-1],[-0.325,0.424,-1],[-0.395,0.494,-1],[-0.465,0.555,-1],[-0.535,0.571,-1],[-0.605,0.576,-1],[-0.665,0.577,-1],[-0.665,0.577,-1],[-0.665,0.577,4],[-0.595,0.507,4],[-0.525,0.437,4],[-0.455,0.367,4],[-0.385,0.297,4],[-0.315,0.227,4],[-0.245,0.157,4],[-0.175,0.087,4],[-0.105,0.017,4],[-0.035,-0.053,4],[0.035,-0.123,4],[0.105,-0.177,4],[0.175,-0.191,4],[0.245,-0.195,4],[0.315,-0.196,4],[0.385,-0.196,4],[0.455,-0.196,4],[0.525,-0.196,4],[0.595,-0.196,4],[0.636,-0.196,4],[0.636,-0.196,4],[0.636,-0.196,-1],[0.566,-0.181,-1],[0.496,-0.177,-1],[0.426,-0.176,-1],[0.356,-0.176,-1],[0.286,-0.175,-1],[0.216,-0.175,-1],[0.146,-0.175,-1],[0.076,-0.175,-1],[0.006,-0.175,-1],[-0.064,-0.175,-1],[-0.134,-0.175,-1],[-0.204,-0.175,-1],[-0.274,-0.175,-1],[-0.32,-0.175,-1],[-0.32,-0.175,-1],[-0.32,-0.175,5],[-0.25,-0.245,5],[-0.18,-0.315,5],[-0.11,-0.385,5],[-0.04,-0.455,5],[0.03,-0.525,5],[0.1,-0.567,5],[0.17,-0.578,5],[0.24,-0.581,5],[0.31,-0.582,5],[0.38,-0.582,5],[0.45,-0.582,5],[0.52,-0.582,5],[0.59,-0.582,5],[0.63,-0.582,5],[0.63,-0.582,5],[0.63,-0.582,-1],[0.56,-0.512,-1],[0.49,-0.442,-1],[0.42,-0.372,-1],[0.35,-0.302,-1],[0.28,-0.232,-1],[0.21,-0.162,-1],[0.14,-0.092,-1],[0.07,-0.022,-1],[0.0,0.048,-1],[-0.07,0.118,-1],[-0.14,0.185,-1],[-0.21,0.203,-1],[-0.28,0.208,-1],[-0.35,0.209,-1],[-0.42,0.209,-1],[-0.49,0.209,-1],[-0.56,0.209,-1],[-0.63,0.209,-1],[-0.679,0.209,-1],[-0.679,0.209,-1],[-0.679,0.209,6],[-0.609,0.139,6],[-0.539,0.069,6],[-0.469,-0.001,6],[-0.399,-0.071,6],[-0.329,-0.141,6],[-0.259,-0.211,6],[-0.189,-0.281,6],[-0.119,-0.351,6],[-0.049,-0.421,6],[0.021,-0.491,6],[0.091,-0.561,6],[0.161,-0.602,6],[0.231,-0.613,6],[0.269,-0.616,6],[0.269,-0.616,6],[0.269,-0.616,-1],[0.199,-0.546,-1],[0.129,-0.476,-1],[0.059,-0.406,-1],[-0.011,-0.336,-1],[-0.081,-0.266,-1],[-0.151,-0.196,-1],[-0.221,-0.126,-1],[-0.291,-0.056,-1],[-0.321,0.014,-1],[-0.329,0.084,-1],[-0.331,0.154,-1],[-0.331,0.224,-1],[-0.332,0.294,-1],[-0.332,0.364,-1],[-0.332,0.434,-1],[-0.332,0.504,-1],[-0.332,0.574,-1],[-0.332,0.602,-1],[-0.332,0.602,-1],[-0.332,0.602,7],[-0.262,0.532,7],[-0.192,0.462,7],[-0.122,0.392,7],[-0.052,0.322,7],[0.018,0.252,7],[0.088,0.213,7],[0.158,0.202,7],[0.228,0.2,7],[0.298,0.199,7],[0.368,0.199,7],[0.438,0.199,7],[0.508,0.199,7],[0.578,0.199,7],[0.627,0.199,7],[0.627,0.199,7],[0.627,0.199,-1],[0.557,0.129,-1],[0.487,0.059,-1],[0.417,-0.011,-1],[0.347,-0.081,-1],[0.277,-0.151,-1],[0.207,-0.221,-1],[0.137,-0.291,-1],[0.067,-0.361,-1],[-0.003,-0.431,-1],[-0.073,-0.501,-1],[-0.143,-0.571,-1],[-0.213,-0.641,-1],[-0.283,-0.711,-1],[-0.353,-0.776,-1],[-0.423,-0.794,-1],[-0.493,-0.798,-1],[-0.563,-0.8,-1],[-0.633,-0.8,-1],[-0.703,-0.8,-1],[-0.773,-0.8,-1],[-0.773,-0.8,-1]],"deliveries":[{"o":0,"t":26,"ok":true},{"o":1,"t":58,"ok":true},{"o":2,"t":99,"ok":true},{"o":3,"t":130,"ok":true},{"o":4,"t":167,"ok":true},{"o":5,"t":199,"ok":true},{"o":6,"t":236,"ok":true},{"o":7,"t":272,"ok":true}],"missing":[],"success":true,"verdict":"Mission complete"}]}</script>
+<script>
+(function(){
+  var root=document.getElementById('mission-replay');
+  var D=JSON.parse(root.querySelector('.mr-data').textContent);
+  var NS='http://www.w3.org/2000/svg', S=300, FPS=34;
+  function sx(x){return (x+1)*S/2} function sy(y){return (1-y)*S/2}
+  function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+  var grid=root.querySelector('.mr-grid'), tbody=root.querySelector('.mr-table tbody');
+  var maxLen=0, arms=D.arms.map(function(A){
+    // rebuild object positions per tick: a held object rides with the gripper
+    var pos=D.objects.map(function(o){return o.start.slice()}), frames=[];
+    A.ticks.forEach(function(t){ if(t[2]>=0) pos[t[2]]=[t[0],t[1]]; frames.push(pos.map(function(p){return p.slice()})) });
+    maxLen=Math.max(maxLen,A.ticks.length);
+    var sec=document.createElement('section'); sec.className='mr-panel';
+    var h=document.createElement('h4'); h.textContent=A.title; sec.appendChild(h);
+    var p=document.createElement('p'); p.className='sub'; p.textContent=A.sub; sec.appendChild(p);
+    var svg=el('svg',{viewBox:'0 0 '+S+' '+S,role:'img','aria-label':A.title+': '+A.verdict});
+    svg.appendChild(el('rect',{x:sx(D.home[0])-9,y:sy(D.home[1])-9,width:18,height:18,rx:3,fill:'none',stroke:'var(--axis)','stroke-width':1.5}));
+    svg.appendChild(el('text',{x:sx(D.home[0]),y:sy(D.home[1])+24,'text-anchor':'middle','font-size':10,fill:'var(--muted)'},'home'));
+    D.objects.forEach(function(o){
+      svg.appendChild(el('rect',{x:sx(o.goal[0])-13,y:sy(o.goal[1])-13,width:26,height:26,rx:5,fill:'none',stroke:'var(--axis)','stroke-width':1.5}));
+      svg.appendChild(el('text',{x:sx(o.goal[0])+21,y:sy(o.goal[1])+4,'text-anchor':'middle','font-size':10,fill:'var(--muted)'},o.n));
+    });
+    var trail=el('polyline',{fill:'none',stroke:'var(--axis)','stroke-opacity':0.55,'stroke-width':1,'stroke-linejoin':'round',points:''}); svg.appendChild(trail);
+    var dots=D.objects.map(function(o){
+      var g=el('g',{}), c=el('circle',{r:10,fill:'var(--surface-1)',stroke:'var(--text-secondary)','stroke-width':1.5}), t=el('text',{'text-anchor':'middle',dy:'3.6','font-size':11,'font-weight':600,fill:'var(--text-primary)'},o.n);
+      g.appendChild(c); g.appendChild(t); svg.appendChild(g); return {g:g,c:c,t:t};
+    });
+    var grip=el('circle',{r:14,fill:'none',stroke:'var(--text-primary)','stroke-width':2}); svg.appendChild(grip);
+    sec.appendChild(svg);
+    var order=document.createElement('div'); order.className='mr-order'; sec.appendChild(order);
+    var verdict=document.createElement('div'); verdict.className='mr-verdict'; sec.appendChild(verdict);
+    grid.appendChild(sec);
+    var tr=document.createElement('tr');
+    [A.title, A.deliveries.map(function(d){return d.o+1}).join(', '), String(A.deliveries.filter(function(d){return !d.ok}).length), String(A.missing.length), A.success?'Complete':'Failed'].forEach(function(v,i){var td=document.createElement('td'); if(i===2||i===3)td.className='num'; td.textContent=v; tr.appendChild(td)});
+    tbody.appendChild(tr);
+    return {A:A,frames:frames,trail:trail,dots:dots,grip:grip,order:order,verdict:verdict,shown:-1};
+  });
+  var total=maxLen+50, f=0, playing=false, last=0, acc=0;
+  var scrub=root.querySelector('.mr-scrub'), clock=root.querySelector('.mr-clock'), playBtn=root.querySelector('.mr-play');
+  scrub.max=total-1;
+  function chip(cls,label,icon){var s=document.createElement('span'); s.className='mr-chip '+cls; s.appendChild(document.createTextNode(label+' ')); var i=document.createElement('i'); i.textContent=icon; s.appendChild(i); return s}
+  function draw(){
+    arms.forEach(function(R){
+      var A=R.A, t=Math.min(f,A.ticks.length-1), tk=A.ticks[t], done=f>=A.ticks.length-1;
+      R.grip.setAttribute('cx',sx(tk[0])); R.grip.setAttribute('cy',sy(tk[1]));
+      var pts=''; for(var i=0;i<=t;i+=2) pts+=sx(A.ticks[i][0]).toFixed(1)+','+sy(A.ticks[i][1]).toFixed(1)+' ';
+      R.trail.setAttribute('points',pts);
+      var state={}; A.deliveries.forEach(function(d){ if(d.t<=t) state[d.o]=d.ok?'ok':'bad' });
+      if(done) A.missing.forEach(function(m){ state[m]='left' });
+      R.frames[t].forEach(function(p,k){
+        var d=R.dots[k], st=state[k];
+        d.g.setAttribute('transform','translate('+sx(p[0]).toFixed(1)+','+sy(p[1]).toFixed(1)+')');
+        d.c.setAttribute('fill', st==='ok'?'var(--good)':st==='bad'?'var(--critical)':'var(--surface-1)');
+        d.c.setAttribute('stroke', st==='left'?'var(--serious)':st?'none':'var(--text-secondary)');
+        d.c.setAttribute('stroke-width', st==='left'?3:1.5);
+        d.t.setAttribute('fill', (st==='ok'||st==='bad')?'#ffffff':'var(--text-primary)');
+      });
+      var n=A.deliveries.filter(function(d){return d.t<=t}).length + (done?1000:0);
+      if(n!==R.shown){ R.shown=n; R.order.textContent='';
+        R.order.appendChild(document.createTextNode('Delivered: '));
+        A.deliveries.forEach(function(d){ if(d.t<=t) R.order.appendChild(chip(d.ok?'ok':'bad', String(d.o+1), d.ok?'✓':'✕')) });
+        if(done) A.missing.forEach(function(m){ R.order.appendChild(chip('left', String(m+1), '!')) });
+        R.verdict.textContent=''; if(done){ var s=document.createElement('span'); s.textContent=A.success?'✓ ':'✕ '; s.style.color=A.success?'var(--good)':'var(--critical)'; R.verdict.appendChild(s); R.verdict.appendChild(document.createTextNode(A.verdict)); }
+      }
+    });
+    scrub.value=f; clock.textContent='step '+Math.min(f,maxLen)+' / '+maxLen;
+  }
+  function setPlaying(p){ playing=p; playBtn.textContent=p?'Pause':'Play'; playBtn.setAttribute('aria-label',p?'Pause':'Play'); if(p){ last=0; requestAnimationFrame(step) } }
+  function step(ts){ if(!playing) return; if(!last) last=ts; acc+=(ts-last)*FPS/1000; last=ts;
+    var adv=Math.floor(acc); if(adv>0){ acc-=adv; f+=adv; if(f>=total){ f=0 } draw() } requestAnimationFrame(step) }
+  playBtn.addEventListener('click',function(){ setPlaying(!playing) });
+  root.querySelector('.mr-restart').addEventListener('click',function(){ f=0; draw(); setPlaying(true) });
+  scrub.addEventListener('input',function(){ f=+scrub.value; setPlaying(false); draw() });
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){ f=total-1; draw(); setPlaying(false); }
+  else { draw(); if('IntersectionObserver' in window){ new IntersectionObserver(function(es){ es.forEach(function(e){ setPlaying(e.isIntersecting) }) },{threshold:.25}).observe(root) } else setPlaying(true) }
+})();
+</script>
+</figure>
+<p>So the picture on planning is the reverse of the one on single blocks: examples get the syntax and none of the planning, while training on the planner's order gets both the ordering and the ability to handle longer missions.</p>
+<figure class="viz-root hb" id="baselines-chart">
+<style>
+.viz-root figcaption{font-size:15px;line-height:1.45;margin:0 0 12px}
+.viz-root figcaption b{font-weight:600}
+.viz-root .sub{color:var(--text-secondary);font-size:13px}
+.hb{position:relative}
+.hb-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);margin:0 0 10px}
+.hb-legend .k{display:inline-flex;align-items:center;gap:6px}
+.hb-legend .sw{width:12px;height:12px;border-radius:2px;display:inline-block}
+.hb-panels{display:grid;gap:22px}
+.hb-panel h4{font-size:13px;font-weight:600;margin:0 0 6px;color:var(--text-primary)}
+.hb-row{display:grid;grid-template-columns:minmax(120px,34%) 1fr;align-items:center;column-gap:12px;padding:4px 0;border-radius:4px;outline:none}
+.hb-row:hover,.hb-row:focus-visible{background:var(--plane)}
+.hb-label{font-size:13px;color:var(--text-primary);line-height:1.25}
+.hb-label small{display:block;color:var(--muted);font-size:11.5px}
+.hb-track{position:relative;height:22px;margin-right:104px}
+.hb-tick{position:absolute;top:0;bottom:0;width:1px;background:var(--grid)}
+.hb-tick.base{background:var(--axis)}
+.hb-bar{position:absolute;left:0;top:4px;height:14px;width:0;border-radius:0 4px 4px 0;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.hb-row:hover .hb-bar,.hb-row:focus-visible .hb-bar{filter:brightness(1.12)}
+.hb-ci{position:absolute;top:10px;height:2px;background:var(--text-primary);opacity:0;transition:opacity .4s .8s}
+.hb-ci::before,.hb-ci::after{content:"";position:absolute;top:-3px;width:2px;height:8px;background:var(--text-primary)}
+.hb-ci::before{left:0}.hb-ci::after{right:0}
+.hb-val{position:absolute;top:2px;font-size:12.5px;color:var(--text-primary);white-space:nowrap;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .4s .7s;padding-left:8px}
+.hb.in .hb-ci,.hb.in .hb-val{opacity:1}
+.hb-axis{display:grid;grid-template-columns:minmax(120px,34%) 1fr;column-gap:12px;margin-top:2px}
+.hb-axis .hb-track{height:16px}
+.hb-axis span{position:absolute;top:2px;transform:translateX(-50%);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hb-axis-title{font-size:11.5px;color:var(--muted);text-align:left;margin-top:2px}
+.hb-tip{position:absolute;z-index:5;pointer-events:none;background:var(--surface-1);border:1px solid var(--axis);border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.12);max-width:280px;display:none}
+.hb-tip b{display:block;font-size:13px;margin-bottom:2px}
+.hb-tip div{color:var(--text-secondary)}
+.viz-root details{margin-top:12px;font-size:13px}
+.viz-root details summary{cursor:pointer;color:var(--text-secondary)}
+.viz-root table{border-collapse:collapse;margin-top:8px;font-size:13px}
+.viz-root th,.viz-root td{border-bottom:1px solid var(--grid);padding:5px 10px;text-align:left}
+.viz-root td.num,.viz-root th.num{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:560px){.hb-row,.hb-axis{grid-template-columns:1fr}.hb-track{margin-right:96px}}
+@media (prefers-reduced-motion:reduce){.hb-bar,.hb-ci,.hb-val{transition:none}}
+</style>
+<figcaption></figcaption>
+<div class="hb-legend"></div>
+<div class="hb-panels"></div>
+<div class="hb-tip" role="status"></div>
+<details><summary>Table view</summary><table><thead><tr></tr></thead><tbody></tbody></table></details>
+<script type="application/json" class="hb-data">{"title": "What examples can and cannot replace.", "caption": "Share of test items solved on the two fine-tuning tasks. Shown six solved examples, untrained Qwen nearly matches the fine-tuned block author. Shown three solved missions, it plans no better than a rule that ignores the ordering rules.", "note": "Thin black lines are 95% intervals.", "max": 100, "ticks": [0, 25, 50, 75, 100], "tickLabels": ["0%", "25%", "50%", "75%", "100%"], "axisTitle": "Share of test items solved", "legend": [{"label": "Qwen2.5-Coder-1.5B", "color": "blue"}, {"label": "No model", "color": "gray"}], "columns": ["Arm", "Solved", "Of", "Rate", "95% interval"], "panels": [{"title": "Block author: 96 new specifications", "rows": [{"label": "Untouched Qwen", "small": "no training", "color": "blue", "x": 0.0, "low": 3.335957940936178e-16, "high": 3.8475587857675686, "value": "0 of 96", "tip": ["0.0% of items", "95% interval 0.0% to 3.8%", "Valid programs: 0 of 96"], "table": ["Block author: Untouched Qwen", 0, 96, "0.0%", "0.0% to 3.8%"]}, {"label": "Untouched Qwen + six solved examples", "small": "no training", "color": "blue", "x": 85.41666666666666, "low": 76.99818497355328, "high": 91.10979421986137, "value": "82 of 96", "tip": ["85.4% of items", "95% interval 77.0% to 91.1%", "Valid programs: 95 of 96"], "table": ["Block author: Untouched Qwen + six solved examples", 82, 96, "85.4%", "77.0% to 91.1%"]}, {"label": "Fine-tuned block author", "small": "retrained with the published recipe", "color": "blue", "x": 100.0, "low": 96.15244121423244, "high": 100.0, "value": "96 of 96", "tip": ["100.0% of items", "95% interval 96.2% to 100.0%", "Valid programs: 96 of 96"], "table": ["Block author: Fine-tuned block author", 96, 96, "100.0%", "96.2% to 100.0%"]}]}, {"title": "Executive: 256 new missions", "rows": [{"label": "Untouched Qwen", "small": "no training", "color": "blue", "x": 0.0, "low": 0.0, "high": 1.478385642587143, "value": "0 of 256", "tip": ["0.0% of items", "95% interval 0.0% to 1.5%", "Valid programs: 1 of 256"], "table": ["Executive: Untouched Qwen", 0, 256, "0.0%", "0.0% to 1.5%"]}, {"label": "Rule with no model", "small": "alphabetical order, ignores the ordering rules", "color": "gray", "x": 33.59375, "low": 28.088326425686304, "high": 39.584268863287605, "value": "86 of 256", "tip": ["33.6% of items", "95% interval 28.1% to 39.6%", "Valid programs: 256 of 256"], "table": ["Executive: Rule with no model", 86, 256, "33.6%", "28.1% to 39.6%"]}, {"label": "Untouched Qwen + three solved missions", "small": "no training", "color": "blue", "x": 29.296875, "low": 24.060684519798304, "high": 35.14520953533544, "value": "75 of 256", "tip": ["29.3% of items", "95% interval 24.1% to 35.1%", "Valid programs: 255 of 256"], "table": ["Executive: Untouched Qwen + three solved missions", 75, 256, "29.3%", "24.1% to 35.1%"]}, {"label": "Fine-tuned on shuffled delivery order", "small": "learns the language, not the order", "color": "blue", "x": 16.40625, "low": 12.37276012495921, "high": 21.433030228654026, "value": "42 of 256", "tip": ["16.4% of items", "95% interval 12.4% to 21.4%", "Valid programs: 254 of 256"], "table": ["Executive: Fine-tuned on shuffled delivery order", 42, 256, "16.4%", "12.4% to 21.4%"]}, {"label": "Fine-tuned executive", "small": "retrained with the published recipe", "color": "blue", "x": 96.484375, "low": 93.45472295717082, "high": 98.13959039073644, "value": "247 of 256", "tip": ["96.5% of items", "95% interval 93.5% to 98.1%", "Valid programs: 256 of 256"], "table": ["Executive: Fine-tuned executive", 247, 256, "96.5%", "93.5% to 98.1%"]}]}]}</script>
+<script>
+(function(){
+  var root=document.getElementById('baselines-chart'), P=JSON.parse(root.querySelector('.hb-data').textContent);
+  var COLORS={blue:'var(--series-1)',orange:'var(--series-2)',gray:'var(--deemph)'};
+  function mk(tag,cls,text){var e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e}
+  var cap=root.querySelector('figcaption'); cap.appendChild(mk('b',null,P.title+' ')); cap.appendChild(document.createTextNode(P.caption+' ')); if(P.note) cap.appendChild(mk('span','sub',P.note));
+  var leg=root.querySelector('.hb-legend'); (P.legend||[]).forEach(function(l){var k=mk('span','k'); var sw=mk('span','sw'); sw.style.background=COLORS[l.color]; k.appendChild(sw); k.appendChild(document.createTextNode(l.label)); leg.appendChild(k)}); if(!(P.legend||[]).length) leg.remove();
+  var tip=root.querySelector('.hb-tip'), panels=root.querySelector('.hb-panels');
+  var thead=root.querySelector('thead tr'), tbody=root.querySelector('tbody');
+  P.columns.forEach(function(c,i){var th=mk('th',i?'num':null,c); thead.appendChild(th)});
+  function pct(v){return (100*v/P.max)+'%'}
+  function ticks(track){P.ticks.forEach(function(t,i){var d=mk('div','hb-tick'+(i===0?' base':'')); d.style.left=pct(t); track.appendChild(d)})}
+  P.panels.forEach(function(panel){
+    var box=mk('div','hb-panel'); if(panel.title) box.appendChild(mk('h4',null,panel.title));
+    panel.rows.forEach(function(r){
+      var row=mk('div','hb-row'); row.tabIndex=0;
+      var lab=mk('div','hb-label',r.label); if(r.small) lab.appendChild(mk('small',null,r.small)); row.appendChild(lab);
+      var track=mk('div','hb-track'); ticks(track);
+      var bar=mk('div','hb-bar'); bar.style.background=COLORS[r.color]; bar.dataset.w=pct(r.x); track.appendChild(bar);
+      var end=r.x;
+      if(r.low!=null){var ci=mk('div','hb-ci'); ci.style.left=pct(r.low); ci.style.width=(100*(r.high-r.low)/P.max)+'%'; track.appendChild(ci); end=Math.max(end,r.high)}
+      var val=mk('div','hb-val',r.value); val.style.left=pct(end); track.appendChild(val);
+      row.appendChild(track);
+      row.setAttribute('aria-label',r.label+': '+r.value+'. '+(r.tip||[]).join('. '));
+      function show(ev){ tip.textContent=''; tip.appendChild(mk('b',null,r.value)); tip.appendChild(mk('div',null,r.label)); (r.tip||[]).forEach(function(t){tip.appendChild(mk('div',null,t))});
+        tip.style.display='block'; var rb=root.getBoundingClientRect(), tb=track.getBoundingClientRect();
+        var x=(ev&&ev.clientX!=null?ev.clientX:tb.left+tb.width*0.3)-rb.left+14, y=tb.bottom-rb.top+6;
+        tip.style.left=Math.max(8,Math.min(x,rb.width-tip.offsetWidth-8))+'px'; tip.style.top=y+'px' }
+      row.addEventListener('pointermove',show); row.addEventListener('focus',function(){show(null)});
+      row.addEventListener('pointerleave',function(){tip.style.display='none'}); row.addEventListener('blur',function(){tip.style.display='none'});
+      box.appendChild(row);
+      var tr=mk('tr'); r.table.forEach(function(v,i){tr.appendChild(mk('td',i?'num':null,String(v)))}); tbody.appendChild(tr);
+    });
+    var ax=mk('div','hb-axis'); ax.appendChild(mk('div')); var at=mk('div','hb-track'); P.ticks.forEach(function(t){var s=mk('span',null,P.tickLabels?P.tickLabels[P.ticks.indexOf(t)]:String(t)); s.style.left=pct(t); at.appendChild(s)}); ax.appendChild(at); box.appendChild(ax);
+    panels.appendChild(box);
+  });
+  if(P.axisTitle) root.insertBefore(mk('div','hb-axis-title',P.axisTitle), tip);
+  function grow(){ root.classList.add('in'); root.querySelectorAll('.hb-bar').forEach(function(b){ b.style.width=b.dataset.w }) }
+  if('IntersectionObserver' in window){ var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ grow(); io.disconnect() } }) },{threshold:.2}); io.observe(root) } else grow();
+})();
+</script>
+</figure>
+<h2 id="s7">7. Current limitations</h2>
+<p>We want to be plain about the limits.</p>
+<p>The repair experiment has three sessions per interface, which is too few to compare Python with Python plus WSPL: one interface ranged from 34 to 60 missions on its own. Its gradient-trained control had different access from the Astra sessions, so that comparison is descriptive. The repairs were constructed from 255 labelled decisions with supervised numerical methods, which is learning from labels without gradient descent, and in the earlier screen WSPL packaged matrices that were fitted in Python. The review of how each session in the main experiment built its edit is not finished. The motor controllers were supplied, the arm is simulated, and nothing here tests whether the adapter keeps its general language ability.</p>
+<p>The block author's 96 versus 0 is mostly a comparison of syntax. Experiment 3 measures it: an untrained model shown six examples reaches 82. The train and test specifications share the same six kinds and differ in their numbers, so the result shows the author generalizes to new parameter values within kinds it was given. It does not show generalization to new algorithms.</p>
+<p>The executive learns a procedure we supplied. The planner used as the reference is the same algorithm that produced the training labels, and longer missions share pieces with shorter ones. In the jammed panel, the clean stop comes from the interpreter's own checks, so that panel tests how a learned program interacts with them.</p>
+<p>Between the two executives, the amount of data, the training budget, the naming scheme, the constraint shapes and the mission lengths all changed together. The result supports the combined change. It cannot say which part mattered. Every training run used one seed, and each control arm was run once. The one place we have two runs of the same recipe is the executive, where the original and the retrained model differ by nine missions out of 256.</p>
+<p>The simulator is flat and kinematic. Contact dynamics, obstacles, perception and real robots are outside what we tested.</p>
+<p>The controls in Experiments 3 and 6 reuse the project's own dataset, prompt, compiler and scoring code, and were run outside its approved-source launch process. Before any control arm ran, we regenerated the data splits of both studies and matched the archived file hashes, and rescoring the archived replies reproduced every published count. The control replies were scored twice, on two machines, with identical results.</p>
+<h2 id="s8">8. Background and related work</h2>
+<p>Sparks of Weight-Space Programming shows a frontier model reading and writing weights directly, on networks from 17,253 weights to a 0.8-billion-parameter language model. The UC San Diego follow-up reads the language-model edit as a form of activation steering and shows that a trained steering component improves on it.</p>
+<p>We also repeated several of the Sparks experiments with WSPL, from Breakout to Go; the results are in <a href="wspl-sparks.html">a companion post</a>.</p>
+<p>Our work sits beside both. The author here is a small open model, trained for the job. And it does not write weights as numbers. It writes a program, and a compiler produces the weights. That keeps the plan readable.</p>
+<p>The Sparks authors also reported what Astra could not do. On a model that does not loop, it could not raise the math score, and they concluded that editing weights could remove an obstacle but could not add an ability the model lacked. Experiment 1 is a small step on that question in a narrow setting: an adapter that had no adaptation behavior gains one from a constructed edit.</p>
+<h2 id="s9">9. What comes next?</h2>
+<p>In this post we showed that a small model can be trained to write programs that compile into working control networks, and to compose them. We also showed that on the simplest version of the task, most of that ability is available from a handful of examples, and that on the planning task almost none of it is. Both of those matter for where this goes.</p>
+<ul><li>More Astra sessions and the method review. Three sessions per interface cannot separate Python from Python plus WSPL, and we still owe a full account of how each repair was built.</li><li>Harder specifications. The six block kinds are templates with numbers filled in. The interesting test is a kind of block the author has never been shown. Leaving one kind out of training and testing on it is the direct experiment, and it is next.</li><li>Why a fixed order extends. The shuffled-order adapter could not handle missions longer than it trained on, and the executive could. We have one run of each. Repeating it with more seeds, and with other fixed orders than the planner's, would say whether any consistent rule is enough.</li><li>More seeds. One run per arm tells us about the 96 items. It does not tell us how much a different seed would move the result.</li><li>Beyond a flat simulator. Contact, obstacles and perception.</li><li>The original question. Sparks reported that Astra could not raise the math ability of a model that does not loop. Adding a new ability to a pretrained language model is still open for us too. Whether a program-shaped interface helps there is the question we care most about.</li></ul>
+<h2 id="s10">10. Logs</h2>
+<p><a href="https://github.com/k-oconnor/WSPL">TODO: Kevin to decide what is linked. The repository, [github.com/k-oconnor/WSPL</a>, is public. Its archive holds every generated reply, every reserved task, per-case scores, validation losses and the six deployed block weights. The control runs add every reply, score and run record for the arms in Experiments 3 and 6.]</p>
+<h2 id="s11">11. Citations</h2>
+<aside class="todo"><b>Open item:</b> fill in once authors and date are fixed.</aside>
+</main>
+
+<footer><span>Trisymbiont Lab · Trustworthy AI Lab · UCLA</span><a href="../index.html#work">All projects</a></footer>
+</body>
+</html>
