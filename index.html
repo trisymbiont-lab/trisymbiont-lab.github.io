@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trisymbiont Lab</title>
+<meta name="description" content="The Trisymbiont Lab at UCLA integrates neural, symbolic and causal knowledge for machine intelligence. Kevin O'Connor, Mohammad Askari, Mincheol Daniel Song; advised by Guang Cheng.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  work: an academic lab's front door, confident and exact
+   IDEA   the lab's logo: three rings bound by one orange band
+   PICTURE the logo, large, on its own slate ground so it sits seamlessly in the page
+   COLOUR fixed slate #28323b (the logo's ground) in every theme; cyan = neural, yellow = symbolic, coral = causal, orange band = progress and emphasis
+   TYPE   Libre Franklin 800 display + Libre Franklin text
+   LAYOUT nav; title and lede left, logo right; pillars; four directions; orange principle band; people; projects; join; footer. Phone: title, logo, text */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#28323b;--panel:#222a32;--ink:#f3eee6;--soft:#aeb8c0;--rule:#3f4b56;--teal:#5cc3d6;--claret:#f2766b;--sym:#f7c94f;--band:#ee9d42;--on-band:#1f262d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--rule);text-underline-offset:3px}
+a:hover{text-decoration-color:currentColor}
+a:focus-visible,button:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:4px}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,6.4vw,76px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,42px);font-weight:800;margin-bottom:28px}
+h3{font-size:21px;font-weight:700;letter-spacing:-.01em}
+p{margin:0 0 14px;max-width:68ch}
+.soft{color:var(--soft)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:12px max(5vw,16px)}
+nav .mark{font-weight:800;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px}
+nav .links{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:15px}
+nav .links a{text-decoration:none;padding:6px 0}
+nav .links a:hover{text-decoration:underline}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.lede{font-size:clamp(18px,1.9vw,21px);line-height:1.5;margin-top:22px}
+.home{font-size:15.5px;margin-top:18px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid var(--ink)}
+.btn.solid{background:var(--ink);color:var(--bg)}
+.btn:hover{transform:translateY(-1px)}
+.logo{display:block;width:100%;max-width:520px;aspect-ratio:1/1;margin-inline:auto;animation:turn 1.2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes turn{from{opacity:0;transform:rotate(-10deg) scale(.94)}to{opacity:1;transform:none}}
+nav .mark img{width:32px;height:32px;border-radius:8px;display:block}
+svg text{font:700 15px "Libre Franklin",sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+.pillar{padding:22px 24px 8px 0}
+.pillar+.pillar{padding-left:24px;border-left:1px solid var(--rule)}
+.pillar h3{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.dot{width:14px;height:14px;border-radius:50%;border:3.5px solid currentColor;flex:none}
+.pillar dl{margin:0}
+.pillar dt{font-weight:600;font-size:14.5px;margin-top:10px}
+.pillar dd{margin:2px 0 0;color:var(--soft)}
+.panel{background:var(--panel)}
+.dirs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.dir{background:var(--bg);border:1px solid var(--rule);border-radius:14px;padding:24px 24px 18px;display:flex;flex-direction:column;transition:border-color .2s}
+.dir:hover,.dir:focus-within{border-color:var(--ink)}
+.dir .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+.uses{display:flex;gap:5px;flex:none;padding-top:4px}
+.uses .dot{width:13px;height:13px}
+.lead{font-size:14.5px;color:var(--soft);margin-bottom:12px}
+.dir ul{margin:auto 0 0;padding:14px 0 0;list-style:none;border-top:1px solid var(--rule);font-size:15px}
+.dir li{padding:3px 0 3px 16px;position:relative}
+.dir li::before{content:"";position:absolute;left:0;top:.72em;width:7px;height:2px;background:var(--soft)}
+.fig-n{font-weight:700;white-space:nowrap}
+.principle{background:var(--band);color:var(--on-band)}
+.principle .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px);align-items:start}
+.principle h2{margin:0}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}
+.rules div{border-top:1px solid color-mix(in srgb,var(--on-band) 35%,transparent);padding-top:12px}
+.rules b{display:block;margin-bottom:4px}
+.rules span{opacity:.82;font-size:15.5px}
+.people{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.person{border-top:2px solid var(--ink);padding-top:16px}
+.ava{width:64px;height:64px;margin-bottom:14px}
+.person h3{font-size:19px;margin-bottom:6px}
+.role{font-weight:600;font-size:14.5px;margin-bottom:8px}
+.person p{font-size:15px;color:var(--soft)}
+.person .lk{font-size:14.5px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 0 30px;padding:0;list-style:none;font-size:14px}
+.scale li{border-top:5px solid var(--band);padding-top:8px;color:var(--soft)}
+.scale li:nth-child(1){opacity:.45}.scale li:nth-child(2){opacity:.6}.scale li:nth-child(3){opacity:.75}.scale li:nth-child(4){opacity:.88}
+.scale b{display:block;color:var(--ink);font-weight:600}
+.work{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.work li{display:grid;grid-template-columns:112px minmax(0,1fr) 210px;gap:8px 26px;padding:22px 0;border-bottom:1px solid var(--rule);align-items:start}
+.thumb{width:112px;height:112px;border-radius:12px;background:var(--bg);border:1px solid var(--rule);overflow:hidden;display:block}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.work h3{font-size:19px;margin-bottom:4px}
+.work .who{font-size:14px;color:var(--soft);margin-bottom:8px}
+.work p{font-size:15.5px;margin-bottom:10px}
+.work li.feat{border:2px solid var(--band);border-radius:14px;padding:22px 20px;margin:14px 0}
+.chip{display:inline-block;background:var(--band);color:var(--on-band);font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;margin-bottom:8px}
+.wl{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+.wl a,.wl span{padding:4px 12px;border:1px solid var(--rule);border-radius:999px;text-decoration:none;white-space:nowrap;min-height:32px;display:inline-flex;align-items:center}
+.wl a{border-color:var(--ink);font-weight:600}
+.wl a:hover{background:var(--ink);color:var(--bg)}
+.wl span{color:var(--soft)}
+.mat{padding-top:4px}
+.mat .lbl{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:7px}
+.mat .lbl b{font-weight:600}
+.mat .lbl span{color:var(--soft);white-space:nowrap}
+.bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.bar i{height:10px;border-radius:2px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.bar i.f{background:var(--band)}
+.xline{height:10px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--teal) 0 10px,transparent 10px 16px)}
+.xp .lbl span{color:var(--teal)}
+.mat .dir-t{font-size:13.5px;color:var(--soft);margin-top:10px}
+.join .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px)}
+footer{border-top:1px solid var(--rule);font-size:14.5px;color:var(--soft)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+@media(max-width:900px){.people{grid-template-columns:repeat(2,minmax(0,1fr))}.principle .wrap,.join .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.fig{max-width:440px}.dirs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.work li{grid-template-columns:96px minmax(0,1fr)}.thumb{width:96px;height:96px}.mat{grid-column:2}}
+@media(max-width:600px){.pillars{grid-template-columns:minmax(0,1fr)}.pillar,.pillar+.pillar{padding:18px 0 6px;border-left:0}.pillar+.pillar{border-top:1px solid var(--rule)}.rules{grid-template-columns:minmax(0,1fr)}nav .links{width:100%;gap:2px 16px}.scale{grid-template-columns:repeat(5,minmax(0,1fr));font-size:13px}.scale li span{display:none}.work li{grid-template-columns:72px minmax(0,1fr);gap:8px 16px}.thumb{width:72px;height:72px}.mat{grid-column:1/-1}}
+@media(max-width:420px){.people{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.logo{animation:none}.btn:hover{transform:none}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="mark" href="#top"><img src="images/logo-96.png" alt="">Trisymbiont Lab</a>
+    <div class="links">
+      <a href="#research">Research</a>
+      <a href="#people">People</a>
+      <a href="#work">Projects</a>
+      <a href="#join">Join</a>
+    </div>
+  </div>
+</nav>
+
+<header class="band hero" id="top">
+  <div class="wrap">
+    <div>
+      <h1>Trisymbiont Lab</h1>
+      <p class="lede">We build machine intelligence in which neural learning, symbolic structure and causal knowledge depend on each other: networks that learn from data, programs that can be checked, and models that can say what happens under an intervention.</p>
+      <p class="home soft">A student-led research group in the Trustworthy AI Lab at UCLA, advised by Professor Guang Cheng.</p>
+      <div class="cta">
+        <a class="btn solid" href="#research">Our research</a>
+        <a class="btn" href="#people">Meet the team</a>
+      </div>
+    </div>
+    <img class="logo" src="images/logo.png" width="640" height="640" alt="Trisymbiont Lab logo: three rings in cyan, yellow and coral, bound together by a twisting orange band.">
+  </div>
+</header>
+
+<section class="band" aria-labelledby="why">
+  <div class="wrap">
+    <h2 id="why">Each part covers what the others can't</h2>
+    <div class="pillars" id="pillars"></div>
+  </div>
+</section>
+
+<section class="band panel" id="research" aria-labelledby="rh">
+  <div class="wrap">
+    <h2 id="rh">Four research directions</h2>
+    <p class="soft" style="margin-top:-12px;margin-bottom:28px">The coloured rings on each card show which of the three parts it combines.</p>
+    <div class="dirs" id="dirs"></div>
+  </div>
+</section>
+
+<section class="band principle" aria-labelledby="ph">
+  <div class="wrap">
+    <div>
+      <h2 id="ph">Claims sized to evidence</h2>
+      <p style="margin-top:18px;opacity:.85">Systems that mix learning, logic and causality are easy to oversell. We hold our own work to the standard we would want from anyone else's.</p>
+    </div>
+    <div class="rules">
+      <div><b>Gates set in advance</b><span>Acceptance tests and stopping rules are fixed before results are seen.</span></div>
+      <div><b>Test data stays untouched</b><span>Held-out data is never used for search, selection or tuning.</span></div>
+      <div><b>Negative results reported</b><span>What failed is written up beside what worked, with the same detail.</span></div>
+      <div><b>Reproducible by default</b><span>Each result ships with the code, configuration and seeds that produce it.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="people" aria-labelledby="peh">
+  <div class="wrap">
+    <h2 id="peh">People</h2>
+    <div class="people" id="ppl"></div>
+  </div>
+</section>
+
+<section class="band panel" id="work" aria-labelledby="wh">
+  <div class="wrap">
+    <h2 id="wh">Projects</h2>
+    <p class="soft" style="margin-top:-12px">Every project, with an honest read on how far along it is. The bar follows one scale for all of them:</p>
+    <ol class="scale" aria-label="Maturity scale">
+      <li><b>Idea</b><span>Question and plan written down</span></li>
+      <li><b>Pilot</b><span>Running code, first results</span></li>
+      <li><b>Confirmed</b><span>Result holds on held-out data or seeds</span></li>
+      <li><b>Working paper</b><span>A paper draft exists, from rough draft to under review</span></li>
+      <li><b>Published</b><span>Peer-reviewed venue</span></li>
+    </ol>
+    <ul class="work" id="wk"></ul>
+    <h2 id="explore" style="margin-top:56px">Explorations</h2>
+    <p class="soft" style="margin-top:-12px;margin-bottom:22px">Experiments we ran because the question was interesting. They don't have to become papers, and we post the failures alongside the fun results.</p>
+    <ul class="work" id="wx"></ul>
+  </div>
+</section>
+
+<section class="band join" id="join" aria-labelledby="jh">
+  <div class="wrap">
+    <div>
+      <h2 id="jh">Work with us</h2>
+      <p>We welcome UCLA students who want to work where learning, logic and causal inference meet, whether your background is statistics, computer science, engineering or a scientific domain with hard causal questions.</p>
+    </div>
+    <div>
+      <p><b>Students.</b> Email <a href="mailto:koconnor92@ucla.edu">koconnor92@ucla.edu</a> with a few lines on what you would like to work on and which direction it fits.</p>
+      <p><b>Collaborators.</b> We are looking for partners with high-stakes data where knowing an intervention's effect matters, such as clinical records, disaster risk and policy.</p>
+      <div class="cta" style="margin-top:8px"><a class="btn solid" href="mailto:koconnor92@ucla.edu">Email the lab</a><a class="btn" href="#people">Meet the team</a></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band" style="padding-block:24px">
+  <div class="wrap">
+    <span>Trisymbiont Lab · Trustworthy AI Lab · University of California, Los Angeles</span>
+    <span>Contact: <a href="mailto:koconnor92@ucla.edu">koconnor92@ucla.edu</a></span>
+  </div>
+</footer>
+
+<script>
+{
+const P = {
+  n:{name:"Neural",c:"var(--teal)"},
+  s:{name:"Symbolic",c:"var(--sym)"},
+  c:{name:"Causal",c:"var(--claret)"}
+};
+const esc = t => String(t).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+
+const pillars = [
+  {k:"n", brings:"Learning from raw, high-dimensional data at scale: perception, language and fitting complex functions.", lacks:"Transparency, data efficiency and robustness when conditions change."},
+  {k:"s", brings:"Composition, rules a person can read, and outputs that can be verified or proved.", lacks:"Grounding in perception and tolerance for noise. Hand-written rules are brittle."},
+  {k:"c", brings:"Effects of interventions, counterfactuals and invariance across settings.", lacks:"The right variables and structure, which usually have to be supplied by hand."}
+];
+document.getElementById("pillars").innerHTML = pillars.map(p => `
+  <div class="pillar">
+    <h3 style="color:${P[p.k].c}"><span class="dot"></span><span style="color:var(--ink)">${P[p.k].name}</span></h3>
+    <dl><dt>Brings</dt><dd>${esc(p.brings)}</dd><dt>Alone, it lacks</dt><dd>${esc(p.lacks)}</dd></dl>
+  </div>`).join("");
+
+const dirs = [
+  {t:"Interpretable causal logic models", lead:"Kevin O'Connor", u:"nsc",
+   d:"Differentiable logic networks that estimate who benefits from a treatment, and explain why in rules a person can read.",
+   w:["Causal Neural Reasoning Networks: neurosymbolic estimates of treatment effects, evaluated on IHDP and ACIC 2018",
+      "Temporal extensions that learn treatment effects over time with differentiable Łukasiewicz logic",
+      "Certified contrast explanations: proving which parts of a fitted treatment-effect model can be deleted without changing its estimated effect"]},
+  {t:"Programmable, verifiable neural systems", lead:"Kevin O'Connor", u:"ns",
+   d:"Neural weights written as typed programs, so a network's behaviour can be specified, inspected, edited and checked.",
+   w:["WSPL, the Weight Space Programming Language: models write typed programs that compile exactly into neural weights, instead of writing the weights as raw numbers",
+      "In a simulated workcell, a trained program writer completed <span class=\"fig-n\">210 of 224</span> missions on new scenes, and <span class=\"fig-n\">88 of 96</span> missions larger than any seen in training",
+      "Programming transformer attention and runtime state, and certifying the exact logic circuits that form during training"]},
+  {t:"Agents that learn and reason symbolically", lead:"Kevin O'Connor and Mohammad Askari", u:"nsc",
+   d:"Agents that keep what they learn as verified programs, and work like scientists: hypothesise, run an experiment, revise.",
+   w:["Causal Reasoning Agent: an agent that works with any LLM, plans with epistemic logic and keeps symbolic memory",
+      "Robots that acquire, verify and keep symbolic routines, with no neural network in high-level control"]},
+  {t:"Reliable decisions in high-stakes domains", lead:"Mohammad Askari and Mincheol Daniel Song", u:"ns",
+   d:"Models that know when they don't know, applied where mistakes are costly: healthcare and natural hazards.",
+   w:["Confidence estimated from an agent's own trajectory lets clinical text-to-SQL agents hold back uncertain answers; accuracy of the answers given rose from <span class=\"fig-n\">54% to 69%</span>",
+      "Stating a proper scoring rule in the prompt sharply reduced LLM overconfidence on multiple-choice QA",
+      "Regional loss models for hurricanes and earthquakes, from building inventories to expected losses"]}
+];
+document.getElementById("dirs").innerHTML = dirs.map((d,i) => `
+  <article class="dir" tabindex="0" data-u="${d.u}">
+    <div class="top"><h3>${esc(d.t)}</h3><span class="uses" aria-label="Combines ${[...d.u].map(k=>P[k].name).join(", ")}">${[...d.u].map(k=>`<span class="dot" style="color:${P[k].c}" title="${P[k].name}"></span>`).join("")}</span></div>
+    <div class="lead">Led by ${esc(d.lead)}</div>
+    <p>${esc(d.d)}</p>
+    <ul>${d.w.map(x=>`<li>${x}</li>`).join("")}</ul>
+  </article>`).join("");
+
+const people = [
+  {n:"Kevin O'Connor", r:"Founding member · PhD student", hue:"var(--teal)", init:"KO",
+   b:"PhD student in Statistics and Data Science. Neurosymbolic causal inference, typed programming of neural weights, and symbolic learning through interaction.",
+   l:[["Email","mailto:koconnor92@ucla.edu"],["GitHub","https://github.com/k-oconnor"]]},
+  {n:"Mohammad Askari", r:"Founding member · PhD candidate", hue:"var(--claret)", init:"MA",
+   b:"PhD candidate in Civil Engineering and MS student in Statistics. Machine learning for regional natural-hazard risk, and LLM calibration.",
+   l:[["Website","https://mhmdaskari.github.io"],["GitHub","https://github.com/mhmdaskari"]]},
+  {n:"Mincheol Daniel Song", r:"Founding member · BS, Statistics & Data Science", hue:"var(--sym)", init:"MS",
+   b:"Reliable AI agents for healthcare: agents that reason over structured data and hold back answers when unsure.",
+   l:[["Website","https://danielsong05.github.io"],["GitHub","https://github.com/DanielSong05"]]},
+  {n:"Guang Cheng", r:"Academic advisor", hue:"var(--ink)", init:"GC",
+   b:"Professor of Statistics and Data Science at UCLA, the department's graduate vice chair, and director of the Trustworthy AI Lab.",
+   l:[]}
+];
+const ava = (h, t) => `<svg class="ava" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="${h}" stroke-width="6"/><text x="32" y="38" text-anchor="middle" fill="var(--ink)" style="stroke:none;font:800 17px 'Libre Franklin',sans-serif">${t}</text></svg>`;
+document.getElementById("ppl").innerHTML = people.map(p => `
+  <div class="person">${ava(p.hue,p.init)}
+    <h3>${esc(p.n)}</h3><div class="role">${esc(p.r)}</div>
+    <p>${esc(p.b)}</p>
+    <div class="lk">${p.l.map(([t,u])=>`<a href="${u}">${t}</a>`).join("")}</div>
+  </div>`).join("");
+
+/* ---- Projects: edit this list. stage: 1 Idea, 2 Pilot, 3 Confirmed, 4 Working paper (any paper draft, rough to under review), 5 Published.
+   draft:true on a project, or "draft" as a link's third item, shows it in the private preview but hides it on the public site.
+   Or, instead of stage, explore:"Fun result" / "Negative result" / "Mixed results" / "Ongoing" to list it under Explorations.
+   pic: one of the drawings below, or img:"images/file.png" to use a real figure instead.
+   links: [label, url]; soon: grey label shown when nothing is linked yet. ---- */
+const STAGES = ["Idea","Pilot","Confirmed","Working paper","Published"];
+const DIRS = ["Causal logic models","Programmable neural systems","Symbolic agents","High-stakes reliability"];
+const projects = [
+  {t:"Knowing when a clinical agent should not answer", who:"Mincheol Daniel Song, with Joshua Ward, Jake Jung and Guang Cheng", stage:5, dir:[3], pic:"sql",
+   d:"A text-to-SQL agent answers questions by querying patient records. We estimate from the agent's own trajectory whether its answer is right, and let it hold back when it probably isn't. On EHRSQL, accuracy of the answers it gave rose from 54% to 69%.",
+   links:[["Paper","https://arxiv.org/abs/2610.04156"]]},
+  {t:"Causal Neural Reasoning Networks", who:"Kevin O'Connor", stage:4, dir:[0], pic:"cnrn",
+   d:"Differentiable logic networks that estimate individual treatment effects and expose the rules behind them. Evaluated on IHDP and ACIC 2018, with a full reproduction package.",
+   links:[["Code","https://github.com/k-oconnor/CNRN"]], soon:"Paper soon"},
+  {t:"Proper scoring rules against LLM overconfidence", who:"Mohammad Askari", stage:4, dir:[3], pic:"calib",
+   d:"Telling a model it will be scored by the log rule sharply cut overconfidence on MMLU and MMLU-Pro, at little cost in accuracy. The benefit did not carry over to open-ended factual QA.",
+   links:[["Report","https://github.com/mhmdaskari/llm-confidence-scoring"]]},
+  {t:"Certified contrast explanations", featured:true, who:"Kevin O'Connor", stage:4, dir:[0], pic:"cert",
+   d:"Treatment-effect models built from sparse logic circuits plus a few symbolic refinements, with a certificate that proves which parts of a fitted model can be deleted without changing its estimated treatment effect anywhere in the input domain. Across 30 IHDP simulations the certificate removed a median 77.4% of base-circuit nodes with zero certified change to the effect. In the International Stroke Trial, the model estimated a 1.55-point aspirin risk reduction against a randomized estimate of 1.99 points.",
+   links:[], soon:"Paper and code soon"},
+  {t:"Causal predicate invention", who:"Kevin O'Connor", explore:"Fun result", dir:[0], pic:"cpi",
+   d:"When a compact logic model of a treatment effect misses something, search what it fails to explain for the missing building block, then add it to the model. On untouched synthetic seeds it recovered the withheld term in 10 of 10, with a 44-parameter model. The main line of this work continues as certified contrast explanations.",
+   links:[]},
+  {t:"WSPL: a Weight Space Programming Language", who:"Kevin O'Connor, Mohammad Askari and Mincheol Daniel Song", stage:3, dir:[1], pic:"wspl",
+   d:"Weight-space programming needs a weight-space programming language. Instead of writing raw numbers, a model writes a short typed program and a compiler turns it into exact neural weights, so anyone can read what a network was meant to compute. In a simulated workcell, a small model trained to write task programs in it completed 210 of 224 missions on new scenes.",
+   links:[["Code","https://github.com/k-oconnor/WSPL"]]},
+  {t:"Gravemind", who:"Kevin O'Connor", stage:2, dir:[1,0], img:"images/gravemind.jpg",
+   d:"A 96.6M-parameter language model built from 1,536 small neural blocks, with learned sparse routing and repeated passes through a shared workspace. The goal is knowledge learned through experience, checked by intervention and composed into reasoning. In an earlier 9.84M version, two passes beat one and four at matched training.",
+   links:[["Code","https://github.com/k-oconnor/Gravemind"]]},
+  {t:"Feature crystallization", who:"Kevin O'Connor and Ethan Young", explore:"Fun result", dir:[1], pic:"rule30",
+   d:"An 11-parameter logic network learns the Rule 30 cellular automaton. We freeze every update, extract its circuit and certify the exact Boolean rule as it forms.",
+   links:[["Code","https://github.com/k-oconnor/feature-crystalization"]]},
+  {t:"Attention-space programming", who:"Kevin O'Connor", explore:"Ongoing", dir:[1], pic:"asp",
+   d:"Explicit programs for what a transformer may attend to and remember: access rules, scoped interventions and memory that can be revoked. Checked on a frozen 135M-parameter model.",
+   links:[["Code","https://github.com/k-oconnor/ASP"]]},
+  {t:"Linear temporal attention", who:"Kevin O'Connor", stage:4, dir:[1], pic:"rbl",
+   d:"Attention heads typed by temporal-logic operator: each head is Yesterday, Since or Eventually, so its learned parameters say exactly where and how sharply it attends. Trained on 5 GB of Project Gutenberg text, a model built only from typed heads reached 6.81 bits per token, against 7.23 for a matched standard transformer. On early sepsis prediction it nearly matches a standard transformer (AUROC 0.723 against 0.728).",
+   links:[], soon:"Paper soon"},
+  {t:"Neural-to-logic transfer", who:"Kevin O'Connor", stage:3, dir:[1], pic:"ntst",
+   d:"Distill a trained transformer into explicit temporal-logic programs, using only the transformer's own predictions as labels. From three teachers, the extracted programs recovered all eight target rules in 26 logic nodes, and made no errors on sequences longer than any seen in training, where the transformer itself was wrong 10.9% of the time. The student corrects its teacher. The logical atoms and grammar were supplied.",
+   links:[], soon:"Paper soon"},
+  {t:"Causal Reasoning Agent", who:"Mohammad Askari and Kevin O'Connor, with Helen Yuan and Kevin Nam", stage:2, dir:[2], pic:"agent",
+   d:"An agent that works like a scientist with any LLM: hypothesise, instrument, run, analyse, revise. It plans with epistemic logic and keeps symbolic memory.",
+   links:[["Code","https://github.com/k-oconnor/causal_reasoning_agent"]]},
+  {t:"Robots that keep what they learn", who:"Kevin O'Connor", explore:"Mixed results", dir:[2], pic:"robot",
+   d:"Robots acquire symbolic routines from demonstrations, verify them and keep them, with no neural network in high-level control. Early results are mixed and reported in full.",
+   links:[], soon:"Write-up soon"}
+];
+
+const T="var(--teal)", K="var(--claret)", S="var(--sym)", G="var(--soft)";
+const ln = (x1,y1,x2,y2,c,w=3) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const ci = (x,y,r,c,f="none",w=3) => `<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" fill="${f}" stroke-width="${w}"/>`;
+const tree = extra => ln(56,24,34,52,S)+ln(56,24,78,52,S)+ln(34,52,20,82,S)+ln(34,52,46,82,S)+ln(78,52,70,82,S)+
+  ci(56,24,9,S,"var(--bg)")+ci(34,52,8,S,"var(--bg)")+ci(78,52,8,S,"var(--bg)")+ci(20,84,6,T,T)+ci(46,84,6,T,T)+ci(70,84,6,T,T)+extra;
+const rule30 = () => {
+  const cols=29, rows=15, c=112/cols; let row=Array(cols).fill(0); row[14]=1; let o="";
+  for (let r=0;r<rows;r++){
+    row.forEach((v,i)=>{ if(v) o+=`<rect x="${(i*c).toFixed(2)}" y="${(r*c+20).toFixed(2)}" width="${(c+.3).toFixed(2)}" height="${(c+.3).toFixed(2)}" fill="${r===rows-1?K:S}"/>`; });
+    row=row.map((_,i)=>{const l=row[i-1]||0,m=row[i],rr=row[i+1]||0;return l^(m|rr);});
+  }
+  return o;
+};
+const PICS = {
+  sql: () => `<ellipse cx="40" cy="30" rx="22" ry="8" fill="none" stroke="${S}" stroke-width="3"/>`+ln(18,30,18,78,S)+ln(62,30,62,78,S)+
+    `<path d="M18 54a22 8 0 0 0 44 0M18 78a22 8 0 0 0 44 0" fill="none" stroke="${S}" stroke-width="3"/>`+
+    `<path d="M70 82a20 20 0 0 1 36 0" fill="none" stroke="${T}" stroke-width="5"/>`+`<path d="M95 70a20 20 0 0 1 11 12" fill="none" stroke="${K}" stroke-width="5"/>`+ln(88,82,99,68,S,3)+ci(88,82,3,S,S),
+  cnrn: () => tree(`<rect x="88" y="14" width="8" height="22" fill="${K}"/><rect x="99" y="22" width="8" height="14" fill="${G}"/>`),
+  cpi: () => tree(ln(78,52,96,82,K)+ci(96,84,7,K,K)+`<text x="96" y="104" text-anchor="middle" fill="${K}" style="stroke:none;font:800 15px 'Libre Franklin'">+</text>`),
+  tcnrn: () => ln(10,88,102,88,G,2)+[18,40,62,84].map((x,i)=>ln(x,84,x,92,G,2)+ci(x,60-i*7,7,i===3?K:T,i===3?K:"var(--bg)")+(i<3?`<path d="M${x+7} ${60-i*7}Q${x+11} ${36-i*7} ${x+15} ${53-i*7}" fill="none" stroke="${S}" stroke-width="2.5"/>`:"")).join(""),
+  wspl: () => `<text x="8" y="66" fill="${S}" style="stroke:none;font:800 36px 'Libre Franklin'">{ }</text>`+ln(52,56,62,56,K)+
+    [[72,36],[72,56],[72,76]].flatMap(([x,y])=>[[98,46],[98,66]].map(([a,b])=>ln(x,y,a,b,G,1.6))).join("")+[[72,36],[72,56],[72,76],[98,46],[98,66]].map(([x,y])=>ci(x,y,5.5,T,"var(--bg)",2.6)).join(""),
+  asp: () => { let o=""; for(let r=0;r<6;r++) for(let c=0;c<=r;c++){const x=14+c*14,y=14+r*14,m=(r===4&&c===1)||(r===5&&c===1); o+=`<rect x="${x}" y="${y}" width="11" height="11" rx="2" fill="${m?"none":T}" stroke="${m?K:"none"}" stroke-width="2" opacity="${m?1:.35+.65*((c*7+r*3)%5)/5}"/>`+(m?ln(x+2,y+2,x+9,y+9,K,2)+ln(x+9,y+2,x+2,y+9,K,2):"");} return o; },
+  rule30,
+  calib: () => ln(14,96,98,96,G,2)+ln(14,96,14,12,G,2)+`<path d="M14 96L98 12" stroke="${G}" stroke-width="2" stroke-dasharray="4 4" fill="none"/>`+
+    `<path d="M14 96C26 50 40 22 98 14" stroke="${T}" stroke-width="3.5" fill="none"/>`+`<path d="M14 96C40 74 66 40 98 16" stroke="${K}" stroke-width="3.5" fill="none"/>`,
+  agent: () => `<path d="M56 22A34 34 0 1 1 26 74" fill="none" stroke="${S}" stroke-width="3"/><path d="M20 66l6 9 9-5" fill="none" stroke="${S}" stroke-width="3" stroke-linecap="round"/>`+
+    [[56,22,"H",T],[86,74,"T",K],[26,74,"R",S]].map(([x,y,l,c])=>ci(x,y,12,c,"var(--bg)")+`<text x="${x}" y="${y+5}" text-anchor="middle" fill="${c}" style="stroke:none;font:800 14px 'Libre Franklin'">${l}</text>`).join(""),
+  robot: () => `<rect x="14" y="88" width="34" height="10" rx="2" fill="${S}"/>`+ln(31,88,40,52,S,6)+ln(40,52,76,40,S,6)+ci(40,52,5,T,T)+
+    ln(76,40,76,54,S,3)+ln(76,40,86,50,S,3)+`<rect x="70" y="62" width="20" height="20" rx="2" fill="${K}"/>`+ln(60,98,104,98,G,2),
+  cert: () => ln(56,24,34,52,S)+`<path d="M56 24L78 52M78 52L70 82" stroke="${G}" stroke-width="3" stroke-dasharray="4 4" fill="none"/>`+ln(34,52,20,82,S)+ln(34,52,46,82,S)+
+    ci(56,24,9,S,"var(--bg)")+ci(34,52,8,S,"var(--bg)")+ci(78,52,8,G,"var(--bg)",2)+ci(20,84,6,T,T)+ci(46,84,6,T,T)+ci(70,84,6,G,"none",2)+
+    `<path d="M80 92l7 7 14-16" fill="none" stroke="${K}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  rbl: () => [["Y",[0,0,0,0,0,0,.25,1]],["S",[0,0,.2,.75,.75,.75,.75,.75]],["F",[.45,.45,.45,.45,.45,.45,.45,.45]]].map(([l,v],r)=>`<text x="10" y="${34+r*30}" fill="${[T,S,K][r]}" style="stroke:none;font:800 15px 'Libre Franklin'">${l}</text>`+v.map((h,i)=>`<rect x="${28+i*10}" y="${36+r*30-Math.max(2,h*20)}" width="7" height="${Math.max(2,h*20)}" rx="1" fill="${[T,S,K][r]}" opacity="${h?1:.35}"/>`).join("")).join("")+ln(26,104,106,104,G,2),
+  ntst: () => [[14,32],[14,56],[14,80],[36,44],[36,68]].map(([x,y],i,a)=>(i<3?[a[3],a[4]].map(([u,w])=>ln(x,y,u,w,G,1.5)).join(""):"")).join("")+[[14,32],[14,56],[14,80],[36,44],[36,68]].map(([x,y])=>ci(x,y,5.5,T,"var(--bg)",2.6)).join("")+
+    ln(46,56,58,56,K)+`<path d="M54 51l5 5-5 5" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`+
+    `<text x="64" y="50" fill="${S}" style="stroke:none;font:800 15px 'Libre Franklin'">G(p→</text><text x="70" y="72" fill="${S}" style="stroke:none;font:800 15px 'Libre Franklin'">F q)</text>`,
+  hazard: () => `<path d="M22 60L46 40L70 60V88H22Z" fill="none" stroke="${S}" stroke-width="3" stroke-linejoin="round"/><rect x="40" y="70" width="12" height="18" fill="${S}"/>`+
+    `<path d="M6 96q10-8 20 0t20 0t20 0t20 0t20 0" fill="none" stroke="${T}" stroke-width="3.5"/>`+ln(78,40,98,24,K,3.5)+`<path d="M88 22l10 2-2 10" fill="none" stroke="${K}" stroke-width="3.5" stroke-linecap="round"/>`
+};
+const thumb = p => p.img ? `<span class="thumb"><img src="${esc(p.img)}" alt=""></span>` :
+  `<svg class="thumb" viewBox="0 0 112 112" aria-hidden="true">${PICS[p.pic]()}</svg>`;
+const mat = p => p.explore ? `
+    <div class="mat xp" role="img" aria-label="Exploration: ${esc(p.explore)}">
+      <div class="lbl"><b>Exploration</b><span>${esc(p.explore)}</span></div>
+      <div class="xline"></div>
+      <div class="dir-t">${p.dir.map(i=>DIRS[i]).join(" · ")}</div>
+    </div>` : `
+    <div class="mat" role="img" aria-label="Maturity: ${STAGES[p.stage-1]}, stage ${p.stage} of 5">
+      <div class="lbl"><b>${STAGES[p.stage-1]}</b><span>${p.stage} of 5</span></div>
+      <div class="bar">${[1,2,3,4,5].map(i=>`<i class="${i<=p.stage?"f":""}"></i>`).join("")}</div>
+      <div class="dir-t">${p.dir.map(i=>DIRS[i]).join(" · ")}</div>
+    </div>`;
+const SHOW_DRAFTS = !/\.github\.io$/.test(location.hostname);
+const shown = p => SHOW_DRAFTS || !p.draft;
+const row = p => `
+  <li${p.featured?' class="feat"':""}>${thumb(p)}
+    <div>${p.featured?'<span class="chip">Featured paper</span>':""}<h3>${esc(p.t)}</h3><div class="who">${esc(p.who)}</div><p>${esc(p.d)}</p>
+      <div class="wl">${p.links.filter(([,,d])=>SHOW_DRAFTS||!d).map(([l,u,d])=>`<a href="${esc(u)}">${esc(l)}${d?" (draft)":""}</a>`).join("")}${p.soon?`<span>${esc(p.soon)}</span>`:""}</div></div>${mat(p)}
+  </li>`;
+document.getElementById("wk").innerHTML = projects.filter(p => !p.explore && shown(p)).sort((a,b) => (b.featured?1:0) - (a.featured?1:0) || b.stage - a.stage).map(row).join("");
+document.getElementById("wx").innerHTML = projects.filter(p => p.explore && shown(p)).map(row).join("");
+
+}
+</script>
+</body>
+</html>
