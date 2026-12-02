@@ -352,7 +352,7 @@ document.getElementById("ppl").innerHTML = people.map(p => `
   </div>`).join("");
 
 /* ---- Projects: edit this list. stage: 1 Idea, 2 Pilot, 3 Confirmed, 4 Working paper (any paper draft, rough to under review), 5 Published.
-   priority:true includes a project in the Current priority group, in the order listed here.
+   priority: projects with the same group name share a Current priority box. Groups and their projects appear in the order listed here.
    draft:true on a project, or "draft" as a link's third item, shows it in the private preview but hides it on the public site.
    Or, instead of stage, explore:"Fun result" / "Negative result" / "Mixed results" / "Ongoing" to list it under Explorations.
    pic: one of the drawings below, or img:"images/file.png" to use a real figure instead.
@@ -370,11 +370,11 @@ const projects = [
    edited:"2026-12-02",
    d:"Telling a model it would be scored by the logarithmic scoring rule reduced overconfidence on MMLU and MMLU-Pro, with little change in accuracy. An exploratory run on open-ended questions from SimpleQA did not show the same improvement.",
    links:[["Report","https://github.com/mhmdaskari/llm-confidence-scoring"]]},
-  {t:"Certified contrast explanations", ai:"summaries/certified-contrasts.html", priority:true, who:"Kevin O'Connor", stage:4, dir:[0], pic:"cert",
+  {t:"Certified contrast explanations", ai:"summaries/certified-contrasts.html", priority:"causal", who:"Kevin O'Connor", stage:4, dir:[0], pic:"cert",
    edited:"2026-12-02",
    d:"When a part of a model contributes equally to the treated and untreated predictions, removing it leaves their difference unchanged. After ordinary circuit simplification, this approach removed a median of 77.4% of the remaining nodes across 30 IHDP simulations. The certificate proves that the fitted treatment effect stays the same throughout the input domain. In the International Stroke Trial, the model estimated that aspirin lowered the six-month risk of death or dependency by 1.55 percentage points, compared with 1.99 points in the randomized comparison.",
    links:[["Notes","notes/certified-contrasts.html"],["Code","https://github.com/trisymbiont-lab/certified-contrasts"]], soon:"Paper soon"},
-  {t:"Causal Neural Reasoning Networks", ai:"summaries/cnrn.html", priority:true, who:"Kevin O'Connor", stage:4, dir:[0], pic:"cnrn",
+  {t:"Causal Neural Reasoning Networks", ai:"summaries/cnrn.html", priority:"causal", who:"Kevin O'Connor", stage:4, dir:[0], pic:"cnrn",
    edited:"2026-12-02",
    d:"We fit differentiable logic networks to estimate individual treatment effects. On IHDP and ACIC 2018, we evaluate their estimates and inspect the learned rules. Across repeated IHDP fits, we check how often the same conditions appear. See also certified contrast explanations, which studies how far a fitted circuit can be simplified.",
    links:[["Code","https://github.com/k-oconnor/CNRN"]], soon:"Paper soon"},
@@ -382,7 +382,7 @@ const projects = [
    edited:"2026-12-02",
    d:"We searched a fitted treatment-effect model’s errors for a missing rule. In a synthetic experiment designed with one rule withheld, the 44-parameter model recovered it in all 10 held-out runs. We used the same idea to refine the models in certified contrast explanations.",
    links:[]},
-  {t:"WSPL: a Weight Space Programming Language", ai:"summaries/wspl.html", who:"Kevin O'Connor, Mohammad Askari and Mincheol Daniel Song", stage:3, dir:[1], pic:"wspl",
+  {t:"WSPL: a Weight Space Programming Language", ai:"summaries/wspl.html", priority:"wspl", who:"Kevin O'Connor, Mohammad Askari and Mincheol Daniel Song", stage:3, dir:[1], pic:"wspl",
    edited:"2026-12-02",
    d:"WSPL compiles typed programs into neural network weights. The source program shows what the resulting network is meant to compute. In a simulated workcell, a trained planner used networks built with WSPL to complete 210 of 224 pick-and-place missions on new scenes.",
    links:[["Blog post","blog/wspl.html"],["Sparks replications","blog/wspl-sparks.html"],["Code","https://github.com/k-oconnor/WSPL"]]},
@@ -482,13 +482,17 @@ const row = p => `
     </div>${mat(p)}
   </li>`;
 const listedProjects = projects.filter(p => !p.explore && shown(p));
-const priorityProjects = listedProjects.filter(p => p.priority);
-const priorityGroup = priorityProjects.length ? `
+const priorityGroups = new Map();
+for (const project of listedProjects.filter(p => p.priority)) {
+  if (!priorityGroups.has(project.priority)) priorityGroups.set(project.priority, []);
+  priorityGroups.get(project.priority).push(project);
+}
+const priorityBoxes = [...priorityGroups].map(([group, entries]) => `
   <li class="priority">
-    <div id="priority-label" class="chip">Current priority</div>
-    <ul aria-labelledby="priority-label">${priorityProjects.map(row).join("")}</ul>
-  </li>` : "";
-document.getElementById("wk").innerHTML = priorityGroup +
+    <div id="priority-${esc(group)}" class="chip">Current priority</div>
+    <ul aria-labelledby="priority-${esc(group)}">${entries.map(row).join("")}</ul>
+  </li>`).join("");
+document.getElementById("wk").innerHTML = priorityBoxes +
   listedProjects.filter(p => !p.priority).sort((a,b) => b.stage - a.stage).map(row).join("");
 document.getElementById("wx").innerHTML = projects.filter(p => p.explore && shown(p)).map(row).join("");
 
