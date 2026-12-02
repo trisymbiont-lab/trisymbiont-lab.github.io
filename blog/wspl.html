@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WSPL robot skills</title>
-<meta name="description" content="Writing robot skills into a small language model&#x27;s weights. Trisymbiont Lab, UCLA.">
+<meta name="description" content="Writing robot skills into a small language model&#x27;s weights. Trisymbiont Research Group, UCLA.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>
-/* VOICE  work: a lab research post, careful and readable, every number kept
-   IDEA   the lab site's own pages: same slate ground and ring colours, set for long reading
+/* VOICE  work: a research group post, careful and readable, every number kept
+   IDEA   the group site's own pages: same slate ground and ring colours, set for long reading
    PICTURE the post's live figures (repair chart, mission replay, baselines) plus a drawn pipeline
    COLOUR slate #28323b; cyan = WSPL / Qwen series, orange = Python series, coral = failures, yellow = open items
    TYPE   Libre Franklin 800 for headings and UI, Source Serif 4 for body text
-   LAYOUT top bar back to the lab; title block; one row of section links; 700px text column, figures and tables up to 980px */
+   LAYOUT top bar back to the group site; title block; one row of section links; 700px text column, figures and tables up to 980px */
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#28323b;--panel:#222a32;--ink:#f3eee6;--soft:#b3bdc5;--rule:#3f4b56;--teal:#5cc3d6;--claret:#f2766b;--sym:#f7c94f;--band:#ee9d42}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:110px;scroll-behavior:smooth}
@@ -59,7 +59,7 @@ th{font-weight:600;border-bottom:2px solid var(--soft)}
 aside.todo{border:1px dashed var(--sym);border-radius:10px;padding:12px 16px;margin:22px 0;font-size:15px;line-height:1.55;color:var(--soft)}
 aside.todo b,mark.todo-i{color:var(--sym)}
 mark.todo-i{background:none;font-family:"Libre Franklin",sans-serif;font-size:.9em;border-bottom:1px dashed var(--sym)}
-/* figures from the draft, recoloured to the lab palette */
+/* figures from the draft, recoloured to the site palette */
 .viz-root{color-scheme:dark;--surface-1:#222a32;--plane:#1b2229;--text-primary:#f3eee6;--text-secondary:#c3cbd1;--muted:#8d98a1;--grid:#36424c;--axis:#4f5d69;--border:rgba(255,255,255,.08);--series-1:#5cc3d6;--series-2:#ee9d42;--deemph:#6b7883;--good:#5bb870;--critical:#f2766b;--serious:#f7c94f;font-family:"Libre Franklin",system-ui,sans-serif;color:var(--text-primary);background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin:30px 0}
 @media(min-width:1040px){figure.viz-root,figure.pipe{margin-left:-140px;margin-right:-140px}}
 figure.pipe{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;margin:30px 0}
@@ -83,12 +83,12 @@ footer a{color:var(--ink)}
 </style>
 </head>
 <body>
-<div class="top"><a href="../index.html"><img src="../images/logo-96.png" alt="">Trisymbiont Lab</a><span>Research post</span></div>
+<div class="top"><a href="../index.html"><img src="../images/logo-96.png" alt="">Trisymbiont Research Group</a><span>Research post</span></div>
 
 <header class="col">
   <div class="draft">Draft · open items are marked in yellow</div>
   <h1>Writing robot skills into a small language model&#x27;s weights</h1>
-  <div class="meta"><b>Kevin O&#x27;Connor, Mohammad Askari, Mincheol Daniel Song, Guang Cheng</b><br>Trisymbiont Lab, UCLA<br><span class="dates">First drafted December 1, 2026 · Last updated December 2, 2026</span></div>
+  <div class="meta"><b>Kevin O&#x27;Connor, Mohammad Askari, Mincheol Daniel Song, Guang Cheng</b><br>Trisymbiont Research Group, UCLA<br><span class="dates">First drafted December 1, 2026 · Last updated December 2, 2026</span></div>
 </header>
 
 <nav class="toc" aria-label="Sections"><div class="scroll"><a href="#s1">TL;DR</a><a href="#s2">Why programs?</a><a href="#s3">The pipeline</a><a href="#s4">Can a frontier model repair a robot controller by writing its weights?</a><a href="#s5">Can a small model write weight-space programs?</a><a href="#s6">Can a second model compose those networks into tasks?</a><a href="#s7">Current limitations</a><a href="#s8">Background and related work</a><a href="#s9">What comes next?</a><a href="#s10">Logs</a><a href="#s11">Citations</a></div></nav>
@@ -562,6 +562,6 @@ move_to home</code></pre>
 <aside class="todo"><b>Open item:</b> fill in once authors and date are fixed.</aside>
 </main>
 
-<footer><span>Trisymbiont Lab · Trustworthy AI Lab · UCLA</span><a href="../index.html#work">All projects</a></footer>
+<footer><span>Trisymbiont Research Group · Trustworthy AI Lab · UCLA</span><a href="../index.html#work">All projects</a></footer>
 </body>
 </html>
