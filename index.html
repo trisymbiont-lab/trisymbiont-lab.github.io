@@ -97,8 +97,11 @@ svg text{font:700 15px "Libre Franklin",sans-serif;paint-order:stroke;stroke:var
 .work h3{font-size:19px;margin-bottom:4px}
 .work .who{font-size:14px;color:var(--soft);margin-bottom:8px}
 .work p{font-size:15.5px;margin-bottom:10px}
-.work li.feat{border:2px solid var(--band);border-radius:14px;padding:22px 20px;margin:14px 0}
-.chip{display:inline-block;background:var(--band);color:var(--on-band);font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;margin-bottom:8px}
+.work li.priority{display:block;border:2px solid var(--band);border-radius:14px;padding:clamp(12px,2vw,20px);margin:14px 0}
+.priority ul{list-style:none;margin:0;padding:0}
+.priority ul>li:first-child{padding-top:12px}
+.priority ul>li:last-child{border-bottom:0;padding-bottom:0}
+.chip{display:inline-block;background:var(--band);color:var(--on-band);font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;margin:0}
 .wl{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
 .wl a,.wl span{padding:4px 12px;border:1px solid var(--rule);border-radius:999px;text-decoration:none;white-space:nowrap;min-height:32px;display:inline-flex;align-items:center}
 .wl a{border-color:var(--ink);font-weight:600}
@@ -349,6 +352,7 @@ document.getElementById("ppl").innerHTML = people.map(p => `
   </div>`).join("");
 
 /* ---- Projects: edit this list. stage: 1 Idea, 2 Pilot, 3 Confirmed, 4 Working paper (any paper draft, rough to under review), 5 Published.
+   priority:true includes a project in the Current priority group, in the order listed here.
    draft:true on a project, or "draft" as a link's third item, shows it in the private preview but hides it on the public site.
    Or, instead of stage, explore:"Fun result" / "Negative result" / "Mixed results" / "Ongoing" to list it under Explorations.
    pic: one of the drawings below, or img:"images/file.png" to use a real figure instead.
@@ -362,18 +366,18 @@ const projects = [
    edited:"2026-12-02",
    d:"We use the queries a clinical agent writes and the results they return to decide when it should withhold an answer. On EHRSQL, accuracy among answers given rose from 54% to 69%, and the share of questions answered fell from 84% to 55%.",
    links:[["Paper","https://arxiv.org/abs/2610.04156"]]},
-  {t:"Causal Neural Reasoning Networks", ai:"summaries/cnrn.html", who:"Kevin O'Connor", stage:4, dir:[0], pic:"cnrn",
-   edited:"2026-12-02",
-   d:"We fit differentiable logic networks to estimate individual treatment effects. On IHDP and ACIC 2018, we evaluate their estimates and inspect the learned rules. Across repeated IHDP fits, we check how often the same conditions appear. See also certified contrast explanations, which studies how far a fitted circuit can be simplified.",
-   links:[["Code","https://github.com/k-oconnor/CNRN"]], soon:"Paper soon"},
   {t:"Proper scoring rules against LLM overconfidence", ai:"summaries/llm-confidence-scoring.html", who:"Mohammad Askari", stage:4, dir:[3], pic:"calib",
    edited:"2026-12-02",
    d:"Telling a model it would be scored by the logarithmic scoring rule reduced overconfidence on MMLU and MMLU-Pro, with little change in accuracy. An exploratory run on open-ended questions from SimpleQA did not show the same improvement.",
    links:[["Report","https://github.com/mhmdaskari/llm-confidence-scoring"]]},
-  {t:"Certified contrast explanations", ai:"summaries/certified-contrasts.html", featured:true, who:"Kevin O'Connor", stage:4, dir:[0], pic:"cert",
+  {t:"Certified contrast explanations", ai:"summaries/certified-contrasts.html", priority:true, who:"Kevin O'Connor", stage:4, dir:[0], pic:"cert",
    edited:"2026-12-02",
    d:"When a part of a model contributes equally to the treated and untreated predictions, removing it leaves their difference unchanged. After ordinary circuit simplification, this approach removed a median of 77.4% of the remaining nodes across 30 IHDP simulations. The certificate proves that the fitted treatment effect stays the same throughout the input domain. In the International Stroke Trial, the model estimated that aspirin lowered the six-month risk of death or dependency by 1.55 percentage points, compared with 1.99 points in the randomized comparison.",
    links:[["Notes","notes/certified-contrasts.html"],["Code","https://github.com/trisymbiont-lab/certified-contrasts"]], soon:"Paper soon"},
+  {t:"Causal Neural Reasoning Networks", ai:"summaries/cnrn.html", priority:true, who:"Kevin O'Connor", stage:4, dir:[0], pic:"cnrn",
+   edited:"2026-12-02",
+   d:"We fit differentiable logic networks to estimate individual treatment effects. On IHDP and ACIC 2018, we evaluate their estimates and inspect the learned rules. Across repeated IHDP fits, we check how often the same conditions appear. See also certified contrast explanations, which studies how far a fitted circuit can be simplified.",
+   links:[["Code","https://github.com/k-oconnor/CNRN"]], soon:"Paper soon"},
   {t:"Causal predicate invention", ai:"summaries/causal-predicate-invention.html", who:"Kevin O'Connor", explore:"Fun result", dir:[0], pic:"cpi",
    edited:"2026-12-02",
    d:"We searched a fitted treatment-effect model’s errors for a missing rule. In a synthetic experiment designed with one rule withheld, the 44-parameter model recovered it in all 10 held-out runs. We used the same idea to refine the models in certified contrast explanations.",
@@ -471,13 +475,21 @@ const editDateFormat = new Intl.DateTimeFormat("en-US", {
   year:"numeric", month:"short", day:"numeric", timeZone:"UTC"
 });
 const row = p => `
-  <li${p.featured?' class="feat"':""}>${thumb(p)}
-    <div>${p.featured?'<span class="chip">Featured paper</span>':""}<h3>${esc(p.t)}</h3><div class="who">${esc(p.who)}</div><p>${esc(p.d)}</p>
+  <li>${thumb(p)}
+    <div><h3>${esc(p.t)}</h3><div class="who">${esc(p.who)}</div><p>${esc(p.d)}</p>
       <div class="wl">${p.ai?`<a class="ai" href="${esc(p.ai)}">AI summary</a>`:""}${p.links.filter(([,,d])=>SHOW_DRAFTS||!d).map(([l,u,d])=>`<a href="${esc(u)}">${esc(l)}${d?" (draft)":""}</a>`).join("")}${p.soon?`<span>${esc(p.soon)}</span>`:""}</div>
       ${p.edited?`<div class="edited">Last edited <time datetime="${esc(p.edited)}">${editDateFormat.format(new Date(p.edited))}</time></div>`:""}
     </div>${mat(p)}
   </li>`;
-document.getElementById("wk").innerHTML = projects.filter(p => !p.explore && shown(p)).sort((a,b) => (b.featured?1:0) - (a.featured?1:0) || b.stage - a.stage).map(row).join("");
+const listedProjects = projects.filter(p => !p.explore && shown(p));
+const priorityProjects = listedProjects.filter(p => p.priority);
+const priorityGroup = priorityProjects.length ? `
+  <li class="priority">
+    <div id="priority-label" class="chip">Current priority</div>
+    <ul aria-labelledby="priority-label">${priorityProjects.map(row).join("")}</ul>
+  </li>` : "";
+document.getElementById("wk").innerHTML = priorityGroup +
+  listedProjects.filter(p => !p.priority).sort((a,b) => b.stage - a.stage).map(row).join("");
 document.getElementById("wx").innerHTML = projects.filter(p => p.explore && shown(p)).map(row).join("");
 
 }
