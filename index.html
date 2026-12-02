@@ -99,6 +99,8 @@ svg text{font:700 15px "Libre Franklin",sans-serif;paint-order:stroke;stroke:var
 .wl a{border-color:var(--ink);font-weight:600}
 .wl a:hover{background:var(--ink);color:var(--bg)}
 .wl span{color:var(--soft)}
+.wl a.ai{--ai:color-mix(in srgb,var(--sym) 72%,var(--ink));color:var(--ai);border-color:var(--ai)}
+.wl a.ai:hover{background:var(--ai);color:var(--on-band)}
 .mat{padding-top:4px}
 .mat .lbl{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:7px}
 .mat .lbl b{font-weight:600}
@@ -321,6 +323,7 @@ document.getElementById("ppl").innerHTML = people.map(p => `
    draft:true on a project, or "draft" as a link's third item, shows it in the private preview but hides it on the public site.
    Or, instead of stage, explore:"Fun result" / "Negative result" / "Mixed results" / "Ongoing" to list it under Explorations.
    pic: one of the drawings below, or img:"images/file.png" to use a real figure instead.
+   ai: "summaries/<name>.html" adds a soft-yellow "AI summary" link (short AI-written recap of points and direction).
    links: [label, url]; soon: grey label shown when nothing is linked yet. ---- */
 const STAGES = ["Idea","Pilot","Confirmed","Working paper","Published"];
 const DIRS = ["Causal logic models","Programmable neural systems","Symbolic agents","High-stakes reliability"];
@@ -334,13 +337,13 @@ const projects = [
   {t:"Proper scoring rules against LLM overconfidence", who:"Mohammad Askari", stage:4, dir:[3], pic:"calib",
    d:"Telling a model it will be scored by the log rule sharply cut overconfidence on MMLU and MMLU-Pro, at little cost in accuracy. The benefit did not carry over to open-ended factual QA.",
    links:[["Report","https://github.com/mhmdaskari/llm-confidence-scoring"]]},
-  {t:"Certified contrast explanations", featured:true, who:"Kevin O'Connor", stage:4, dir:[0], pic:"cert",
+  {t:"Certified contrast explanations", ai:"summaries/certified-contrasts.html", featured:true, who:"Kevin O'Connor", stage:4, dir:[0], pic:"cert",
    d:"Treatment-effect models built from sparse logic circuits plus a few symbolic refinements, with a certificate that proves which parts of a fitted model can be deleted without changing its estimated treatment effect anywhere in the input domain. Across 30 IHDP simulations the certificate removed a median 77.4% of base-circuit nodes with zero certified change to the effect. In the International Stroke Trial, the model estimated a 1.55-point aspirin risk reduction against a randomized estimate of 1.99 points.",
-   links:[], soon:"Paper and code soon"},
+   links:[["Notes","notes/certified-contrasts.html"],["Code","https://github.com/trisymbiont-lab/certified-contrasts"]], soon:"Paper soon"},
   {t:"Causal predicate invention", who:"Kevin O'Connor", explore:"Fun result", dir:[0], pic:"cpi",
    d:"When a compact logic model of a treatment effect misses something, search what it fails to explain for the missing building block, then add it to the model. On untouched synthetic seeds it recovered the withheld term in 10 of 10, with a 44-parameter model. The main line of this work continues as certified contrast explanations.",
    links:[]},
-  {t:"WSPL: a Weight Space Programming Language", who:"Kevin O'Connor, Mohammad Askari and Mincheol Daniel Song", stage:3, dir:[1], pic:"wspl",
+  {t:"WSPL: a Weight Space Programming Language", ai:"summaries/wspl.html", who:"Kevin O'Connor, Mohammad Askari and Mincheol Daniel Song", stage:3, dir:[1], pic:"wspl",
    d:"Weight-space programming needs a weight-space programming language. Instead of writing raw numbers, a model writes a short typed program and a compiler turns it into exact neural weights, so anyone can read what a network was meant to compute. In a simulated workcell, a small model trained to write task programs in it completed 210 of 224 missions on new scenes.",
    links:[["Blog post","blog/wspl.html"],["Sparks replications","blog/wspl-sparks.html"],["Code","https://github.com/k-oconnor/WSPL"]]},
   {t:"Gravemind", who:"Kevin O'Connor", stage:2, dir:[1,0], img:"images/gravemind.jpg",
@@ -355,9 +358,9 @@ const projects = [
   {t:"Linear temporal attention", who:"Kevin O'Connor", stage:4, dir:[1], pic:"rbl",
    d:"Attention heads typed by temporal-logic operator: each head is Yesterday, Since or Eventually, so its learned parameters say exactly where and how sharply it attends. Trained on 5 GB of Project Gutenberg text, a model built only from typed heads reached 6.81 bits per token, against 7.23 for a matched standard transformer. On early sepsis prediction it nearly matches a standard transformer (AUROC 0.723 against 0.728).",
    links:[], soon:"Paper soon"},
-  {t:"Neural-to-logic transfer", who:"Kevin O'Connor", stage:3, dir:[1], pic:"ntst",
+  {t:"Neural-to-logic transfer", ai:"summaries/tntst.html", who:"Kevin O'Connor", stage:3, dir:[1], pic:"ntst",
    d:"Distill a trained transformer into explicit temporal-logic programs, using only the transformer's own predictions as labels. From three teachers, the extracted programs recovered all eight target rules in 26 logic nodes, and made no errors on sequences longer than any seen in training, where the transformer itself was wrong 10.9% of the time. The student corrects its teacher. The logical atoms and grammar were supplied.",
-   links:[], soon:"Paper soon"},
+   links:[["Notes","notes/tntst.html"],["Code","https://github.com/trisymbiont-lab/tntst"]], soon:"Paper soon"},
   {t:"Causal Reasoning Agent", who:"Mohammad Askari and Kevin O'Connor, with Helen Yuan and Kevin Nam", stage:2, dir:[2], pic:"agent",
    d:"An agent that works like a scientist with any LLM: hypothesise, instrument, run, analyse, revise. It plans with epistemic logic and keeps symbolic memory.",
    links:[["Code","https://github.com/k-oconnor/causal_reasoning_agent"]]},
@@ -424,7 +427,7 @@ const shown = p => SHOW_DRAFTS || !p.draft;
 const row = p => `
   <li${p.featured?' class="feat"':""}>${thumb(p)}
     <div>${p.featured?'<span class="chip">Featured paper</span>':""}<h3>${esc(p.t)}</h3><div class="who">${esc(p.who)}</div><p>${esc(p.d)}</p>
-      <div class="wl">${p.links.filter(([,,d])=>SHOW_DRAFTS||!d).map(([l,u,d])=>`<a href="${esc(u)}">${esc(l)}${d?" (draft)":""}</a>`).join("")}${p.soon?`<span>${esc(p.soon)}</span>`:""}</div></div>${mat(p)}
+      <div class="wl">${p.ai?`<a class="ai" href="${esc(p.ai)}">AI summary</a>`:""}${p.links.filter(([,,d])=>SHOW_DRAFTS||!d).map(([l,u,d])=>`<a href="${esc(u)}">${esc(l)}${d?" (draft)":""}</a>`).join("")}${p.soon?`<span>${esc(p.soon)}</span>`:""}</div></div>${mat(p)}
   </li>`;
 document.getElementById("wk").innerHTML = projects.filter(p => !p.explore && shown(p)).sort((a,b) => (b.featured?1:0) - (a.featured?1:0) || b.stage - a.stage).map(row).join("");
 document.getElementById("wx").innerHTML = projects.filter(p => p.explore && shown(p)).map(row).join("");

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WSPL: AI summary</title>
+<meta name="description" content="WSPL, in brief. Trisymbiont Research Group, UCLA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  work: a research group post, careful and readable, every number kept
+   IDEA   the group site's own pages: same slate ground and ring colours, set for long reading
+   PICTURE the post's live figures (repair chart, mission replay, baselines) plus a drawn pipeline
+   COLOUR slate #28323b; cyan = WSPL / Qwen series, orange = Python series, coral = failures, yellow = open items
+   TYPE   Libre Franklin 800 for headings and UI, Source Serif 4 for body text
+   LAYOUT top bar back to the group site; title block; one row of section links; 700px text column, figures and tables up to 980px */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#28323b;--panel:#222a32;--ink:#f3eee6;--soft:#b3bdc5;--rule:#3f4b56;--teal:#5cc3d6;--claret:#f2766b;--sym:#f7c94f;--band:#ee9d42}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:110px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17.5px/1.68 "Source Serif 4",Georgia,serif;overflow-x:clip}
+a{color:var(--teal);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:4px}
+.ui,h1,h2,h3,nav,table,figure,.meta,.setup,aside,.draft,footer{font-family:"Libre Franklin",system-ui,sans-serif}
+.top{display:flex;align-items:center;gap:12px;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule)}
+.top a{color:var(--ink);text-decoration:none;font-weight:800;display:flex;align-items:center;gap:10px}
+.top img{width:30px;height:30px;border-radius:7px}
+.top span{margin-left:auto;font-size:14px;color:var(--soft)}
+.col{max-width:700px;margin:0 auto;padding:0 max(4vw,16px)}
+.wide{max-width:980px;margin-left:auto;margin-right:auto}
+header.col{padding-top:clamp(32px,6vw,72px);padding-bottom:20px}
+.draft{display:inline-block;background:var(--sym);color:#1f262d;font-size:13.5px;font-weight:600;padding:4px 12px;border-radius:999px;margin-bottom:18px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 16px;text-wrap:balance}
+.meta{font-size:15.5px;color:var(--soft)}
+.meta b{color:var(--ink);font-weight:600}
+.dates{font-size:14.5px}
+nav.toc{position:sticky;top:0;z-index:4;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-block:1px solid var(--rule);margin:18px 0 8px}
+nav.toc .scroll{display:flex;gap:4px 18px;overflow-x:auto;padding:10px max(4vw,16px);max-width:980px;margin:0 auto;font-size:14px;scrollbar-width:thin}
+nav.toc a{flex:none;color:var(--soft);text-decoration:none;padding:4px 0;white-space:nowrap}
+nav.toc a:hover{color:var(--ink)}
+main{padding-bottom:80px}
+h2{font-size:clamp(25px,3vw,31px);line-height:1.12;letter-spacing:-.015em;font-weight:800;margin:56px 0 14px;text-wrap:balance}
+h3{font-size:20px;line-height:1.25;font-weight:700;margin:36px 0 8px;color:var(--teal)}
+p{margin:14px 0}
+strong{font-weight:600;color:#fff}
+ul{padding-left:22px}
+li{margin:6px 0}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.84em;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:14px;line-height:1.5}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;margin:18px 0;font-size:14.5px;line-height:1.4;width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:7px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--soft)}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.setup{font-weight:700;font-size:15px;margin:26px 0 -6px;color:var(--soft)}
+.setup+ul{font-family:"Libre Franklin",system-ui,sans-serif;font-size:15px;line-height:1.55;color:var(--soft);border-left:3px solid var(--rule);padding-left:20px;list-style:none}
+.setup+ul li{margin:7px 0}
+aside.todo{border:1px dashed var(--sym);border-radius:10px;padding:12px 16px;margin:22px 0;font-size:15px;line-height:1.55;color:var(--soft)}
+aside.todo b,mark.todo-i{color:var(--sym)}
+mark.todo-i{background:none;font-family:"Libre Franklin",sans-serif;font-size:.9em;border-bottom:1px dashed var(--sym)}
+/* figures from the draft, recoloured to the site palette */
+.viz-root{color-scheme:dark;--surface-1:#222a32;--plane:#1b2229;--text-primary:#f3eee6;--text-secondary:#c3cbd1;--muted:#8d98a1;--grid:#36424c;--axis:#4f5d69;--border:rgba(255,255,255,.08);--series-1:#5cc3d6;--series-2:#ee9d42;--deemph:#6b7883;--good:#5bb870;--critical:#f2766b;--serious:#f7c94f;font-family:"Libre Franklin",system-ui,sans-serif;color:var(--text-primary);background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin:30px 0}
+@media(min-width:1040px){figure.viz-root,figure.pipe{margin-left:-140px;margin-right:-140px}}
+figure.pipe{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;margin:30px 0}
+.pipe figcaption{font-size:15px;line-height:1.45;margin:0 0 16px}
+.pipe figcaption b{font-weight:600}
+.lane{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;row-gap:10px}
+.lane>span{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:14px;font-weight:600;line-height:1.25;padding:10px 8px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);min-width:96px}
+.lane small{display:block;font-weight:400;color:var(--soft);font-size:12.5px;margin-top:3px}
+.lane .m{border-color:var(--teal);color:var(--teal)}
+.lane .code{font-family:Consolas,"Cascadia Mono",monospace;font-weight:400}
+.lane .out{background:var(--band);color:#1f262d;border-color:var(--band)}
+.lane>i{flex:0 0 22px;align-self:center;height:2px;background:var(--soft);position:relative}
+.lane>i::after{content:"";position:absolute;right:0;top:-4px;border:5px solid transparent;border-left:7px solid var(--soft);border-right:0}
+.join{display:flex;justify-content:flex-end;padding-right:9%;height:34px}
+.join span{border-left:2px dashed var(--band);padding-left:8px;font-size:12.5px;color:var(--band);display:flex;align-items:center}
+@media(max-width:640px){.lane{flex-direction:column}.lane>i{flex:0 0 14px;width:2px;height:14px;align-self:center}.lane>i::after{right:-4px;top:auto;bottom:-2px;border:5px solid transparent;border-top:7px solid var(--soft);border-bottom:0}.join{justify-content:center;padding:0}}
+footer{border-top:1px solid var(--rule);padding:24px max(5vw,16px);font-size:14.5px;color:var(--soft);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+footer a{color:var(--ink)}
+@media(max-width:600px){body{font-size:17px}table{font-size:13px}th,td{padding:6px 5px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="top"><a href="../index.html"><img src="../images/logo-96.png" alt="">Trisymbiont Research Group</a><span>AI summary</span></div>
+
+<header class="col">
+  <div class="draft">AI summary · written by Claude from the group's papers, code and saved results. Check the sources before citing.</div>
+  <h1>WSPL, in brief</h1>
+  <div class="meta"><b>AI summary of work by Kevin O&#x27;Connor, Mohammad Askari and Mincheol Daniel Song</b><br>Trisymbiont Research Group, UCLA<br><span class="dates">First posted December 2, 2026 · Last updated December 2, 2026</span></div>
+</header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll"><a href="#s1">In short</a><a href="#s2">Key points</a><a href="#s3">Where it&#x27;s going</a><a href="#s4">Read more</a></div></nav>
+
+<main class="col">
+<h2 id="s1">1. In short</h2>
+<p>If a model writes a network's weights directly instead of training them, it is programming in the least readable language there is. WSPL, the Weight Space Programming Language, gives it a better one: a short typed program that compiles into exact neural weights and stays beside them, so anyone can check what the network was meant to do.</p>
+<h2 id="s2">2. Key points</h2>
+<ul><li>A frontier model repaired a small language model's robot controller by writing its adapter weights, with no gradient training. All six sessions produced a working repair, completing 34 to 60 of 64 new missions, up from 16.</li><li>A fine-tuned small model wrote WSPL programs for 96 unseen specifications, and all 96 compiled networks behaved correctly. But six worked examples in the prompt already got the untouched model to 82, so most of that skill comes from examples.</li><li>A second fine-tuned model composed those networks into tasks and completed 210 of 224 new missions. Here examples alone did not help: planning came from training.</li><li>A companion post repeated the MIT CSAIL "Sparks" experiments in WSPL, matching the released results on Breakout, Kinetix, diffusion and Go.</li></ul>
+<h2 id="s3">3. Where it's going</h2>
+<ul><li>Block kinds the author has never seen. Leaving one kind out of training is the next experiment.</li><li>More sessions and seeds. Three sessions per interface cannot say whether WSPL beats plain Python.</li><li>Beyond a flat simulator: contact, obstacles and perception.</li><li>The original question: can writing weights add a new ability to a pretrained language model? Whether a program-shaped interface helps there is the question the group cares most about.</li></ul>
+<h2 id="s4">4. Read more</h2>
+<p><a href="../blog/wspl.html">Blog post</a> · <a href="../blog/wspl-sparks.html">Sparks replications</a> · <a href="https://github.com/k-oconnor/WSPL">Code</a></p>
+</main>
+
+<footer><span>Trisymbiont Research Group · Trustworthy AI Lab · UCLA</span><a href="../index.html#work">All projects</a></footer>
+</body>
+</html>
