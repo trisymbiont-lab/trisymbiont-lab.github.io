@@ -109,10 +109,15 @@ svg text{font:700 15px "Libre Franklin",sans-serif;paint-order:stroke;stroke:var
 .xline{height:10px;border-radius:2px;background:repeating-linear-gradient(90deg,var(--teal) 0 10px,transparent 10px 16px)}
 .xp .lbl span{color:var(--teal)}
 .mat .dir-t{font-size:13.5px;color:var(--soft);margin-top:10px}
+.culture{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px);align-items:start}
+.tenets{display:grid;gap:18px}
+.tenets div{border-top:1px solid var(--rule);padding-top:12px}
+.tenets b{display:block;margin-bottom:4px;font-size:18px}
+.tenets span{color:var(--soft)}
 .join .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px)}
 footer{border-top:1px solid var(--rule);font-size:14.5px;color:var(--soft)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
-@media(max-width:900px){.people{grid-template-columns:repeat(2,minmax(0,1fr))}.principle .wrap,.join .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.people{grid-template-columns:repeat(2,minmax(0,1fr))}.principle .wrap,.join .wrap,.culture{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:720px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.fig{max-width:440px}.dirs{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.work li{grid-template-columns:96px minmax(0,1fr)}.thumb{width:96px;height:96px}.mat{grid-column:2}}
 @media(max-width:600px){.pillars{grid-template-columns:minmax(0,1fr)}.pillar,.pillar+.pillar{padding:18px 0 6px;border-left:0}.pillar+.pillar{border-top:1px solid var(--rule)}.rules{grid-template-columns:minmax(0,1fr)}nav .links{width:100%;gap:2px 16px}.scale{grid-template-columns:repeat(5,minmax(0,1fr));font-size:13px}.scale li span{display:none}.work li{grid-template-columns:72px minmax(0,1fr);gap:8px 16px}.thumb{width:72px;height:72px}.mat{grid-column:1/-1}}
@@ -129,6 +134,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
       <a href="#research">Research</a>
       <a href="#people">People</a>
       <a href="#work">Projects</a>
+      <a href="#culture">Culture</a>
       <a href="#join">Join</a>
     </div>
   </div>
@@ -204,7 +210,22 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
   </div>
 </section>
 
-<section class="band join" id="join" aria-labelledby="jh">
+<section class="band" id="culture" aria-labelledby="ch">
+  <div class="wrap culture">
+    <div>
+      <h2 id="ch">Research culture</h2>
+      <p>Research is different now. With AI tools, an idea can be tested in an afternoon, and a pilot that used to take a semester can take a week. Many more experiments get run, and most of them won't become papers.</p>
+      <p>We want a group where trying things is fun, and where every honest result has somewhere to go.</p>
+    </div>
+    <div class="tenets">
+      <div><b>Null results count</b><span>A careful experiment that didn't work shows the next person where not to dig. We write it up with the same care as one that did.</span></div>
+      <div><b>Small explorations are welcome</b><span>Not every idea has to become a paper. A quick experiment with a clear result can be shared as an <a href="#explore">exploration</a> and left there.</span></div>
+      <div><b>Peer review when it matters</b><span>When a result is strong enough to build on, we take it all the way: a full paper, held-out tests and outside review.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band panel join" id="join" aria-labelledby="jh">
   <div class="wrap">
     <div>
       <h2 id="jh">Work with us</h2>
