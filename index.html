@@ -79,7 +79,7 @@ svg text{font:700 15px "Libre Franklin",sans-serif;paint-order:stroke;stroke:var
 .ava{width:64px;height:64px;margin-bottom:14px}
 .person h3{font-size:19px;margin-bottom:6px}
 .role{font-weight:600;font-size:14.5px;margin-bottom:8px}
-.person p{font-size:15px;color:var(--soft)}
+.person p{font-size:15px;color:var(--soft);white-space:pre-line}
 .person .lk{font-size:14.5px;display:flex;flex-wrap:wrap;gap:4px 14px}
 .scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 0 30px;padding:0;list-style:none;font-size:14px}
 .scale li{border-top:5px solid var(--band);padding-top:8px;color:var(--soft)}
@@ -306,7 +306,7 @@ const people = [
    b:"Reliable AI agents for healthcare: agents that reason over structured data and hold back answers when unsure.",
    l:[["Website","https://danielsong05.github.io"],["GitHub","https://github.com/DanielSong05"]]},
   {n:"Guang Cheng", r:"Academic advisor", hue:"var(--ink)", init:"GC",
-   b:"Professor of Statistics and Data Science at UCLA, the department's graduate vice chair, and director of the Trustworthy AI Lab.",
+   b:"Director of Trustworthy AI Lab\nProf of Statistics and Data Science\nof Computer Science, of Biostatistics\nUniversity of California, Los Angeles",
    l:[]}
 ];
 const ava = (h, t) => `<svg class="ava" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="none" stroke="${h}" stroke-width="6"/><text x="32" y="38" text-anchor="middle" fill="var(--ink)" style="stroke:none;font:800 17px 'Libre Franklin',sans-serif">${t}</text></svg>`;
