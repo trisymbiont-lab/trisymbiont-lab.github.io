@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gravemind · AI summary</title>
+  <meta name="description" content="Gravemind routes inputs through a sparse set of neural blocks and revisits a shared workspace.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="microblog.css">
+</head>
+<body>
+  <div class="top"><a href="../index.html"><img src="../images/logo-96.png" alt="" width="30" height="30">Trisymbiont Research Group</a></div>
+  <main><article>
+    <div class="label">AI summary</div>
+    <h1>What does a second pass buy a language model?</h1>
+    <div class="meta">
+      <span class="credit">Research by Kevin O&#x27;Connor</span>
+      <time datetime="2026-12-02">December 2, 2026</time>
+    </div>
+    <p>Gravemind is a language-model experiment built around a shared workspace. At each routing decision, the current 96.6-million-parameter model selects four of its 1,536 neural blocks. A second pass lets the model work with the workspace after the first pass has changed it.</p>
+    <p>In an earlier 9.84-million-parameter model, two passes gave lower validation loss than one or four at the same training budget. Running extra passes at inference time also hurt models trained for a fixed pass count. The broader question is whether individual blocks learn computations that can be identified through interventions and reused in other contexts.</p>
+    <nav class="sources" aria-label="Read more">
+      <a href="https://github.com/k-oconnor/Gravemind">Code and research history</a>
+    </nav>
+  </article></main>
+  <footer><span>Trisymbiont Research Group · Trustworthy AI Lab · UCLA</span><a href="../index.html#work">Back to projects</a></footer>
+</body>
+</html>

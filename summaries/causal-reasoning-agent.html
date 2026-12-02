@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Causal Reasoning Agent · AI summary</title>
+  <meta name="description" content="A model-agnostic research prototype uses experiments and symbolic state to revise its plans.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="microblog.css">
+</head>
+<body>
+  <div class="top"><a href="../index.html"><img src="../images/logo-96.png" alt="" width="30" height="30">Trisymbiont Research Group</a></div>
+  <main><article>
+    <div class="label">AI summary</div>
+    <h1>An agent that keeps track of its hypotheses</h1>
+    <div class="meta">
+      <span class="credit">Research by Mohammad Askari and Kevin O&#x27;Connor, with Helen Yuan and Kevin Nam</span>
+      <time datetime="2026-12-02">December 2, 2026</time>
+    </div>
+    <p>When a plan fails, a language-model agent needs a way to tell which assumption was wrong. This prototype builds its planning loop around a hypothesis, a test, and a record of what happened. The agent can use the record to revise its next step, and the framework can swap out the underlying language model.</p>
+    <p>One demo uses repeated Prisoner’s Dilemma. The agent keeps a set of candidate opponent strategies and drops candidates whose predictions contradict an observed move. After each round, the remaining candidates show which strategies still fit what the agent has observed. The repository includes this demo alongside other game and simulation experiments.</p>
+    <nav class="sources" aria-label="Read more">
+      <a href="https://github.com/k-oconnor/causal_reasoning_agent">Code and demos</a>
+    </nav>
+  </article></main>
+  <footer><span>Trisymbiont Research Group · Trustworthy AI Lab · UCLA</span><a href="../index.html#work">Back to projects</a></footer>
+</body>
+</html>

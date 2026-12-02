@@ -1,0 +1,90 @@
+:root {
+  color-scheme: dark;
+  --bg: #28323b;
+  --ink: #f3eee6;
+  --soft: #b3bdc5;
+  --rule: #3f4b56;
+  --teal: #5cc3d6;
+  --sym: #f7c94f;
+  --sans: "Libre Franklin", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 18px/1.65 "Source Serif 4", Georgia, serif;
+}
+
+a { color: var(--teal); text-underline-offset: 3px; }
+a:focus-visible { outline: 3px solid var(--teal); outline-offset: 4px; }
+
+.top, footer {
+  padding: 16px max(5vw, 16px);
+  font: 14px/1.5 var(--sans);
+}
+
+.top { border-bottom: 1px solid var(--rule); }
+
+.top a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.top img { width: 30px; height: 30px; border-radius: 7px; }
+
+article {
+  max-width: 700px;
+  padding: clamp(32px, 7vw, 76px) max(4vw, 16px) clamp(40px, 8vw, 88px);
+  margin: 0 auto;
+}
+
+.label {
+  display: inline-block;
+  background: var(--sym);
+  color: #1f262d;
+  border-radius: 999px;
+  padding: 3px 12px;
+  font: 600 13.5px/1.5 var(--sans);
+}
+
+h1 {
+  margin: 16px 0;
+  font: 800 clamp(32px, 5vw, 50px)/1.08 var(--sans);
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+
+.meta {
+  margin: 0 0 24px;
+  color: var(--soft);
+  font: 14px/1.55 var(--sans);
+}
+
+.meta .credit { display: block; }
+article p { margin: 0 0 16px; }
+
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 24px 0 0;
+  font: 600 14px/1.5 var(--sans);
+}
+
+footer {
+  border-top: 1px solid var(--rule);
+  color: var(--soft);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+}
+
+footer a { color: var(--ink); }

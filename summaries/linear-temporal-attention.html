@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linear temporal attention · AI summary</title>
+  <meta name="description" content="Attention heads take on named temporal roles and learn where and how sharply to attend.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="microblog.css">
+</head>
+<body>
+  <div class="top"><a href="../index.html"><img src="../images/logo-96.png" alt="" width="30" height="30">Trisymbiont Research Group</a></div>
+  <main><article>
+    <div class="label">AI summary</div>
+    <h1>Giving attention heads a sense of time</h1>
+    <div class="meta">
+      <span class="credit">Research by Kevin O&#x27;Connor</span>
+      <time datetime="2026-12-02">December 2, 2026</time>
+    </div>
+    <p>A transformer head can learn to look backward, but its role is usually something a researcher has to infer after training. Linear temporal attention gives each head a role upfront, based on a temporal-logic operator such as Yesterday, Since, or Eventually. Its learned parameters then describe where and how sharply it looks within that role.</p>
+    <p>On a language-modeling experiment using 5 GB of Project Gutenberg text, the typed-head model reached 6.81 bits per token versus 7.23 for a matched standard transformer, with lower being better. On an early sepsis prediction benchmark, it reached 0.723 AUROC against 0.728 for the standard model. The comparison shows how the same architectural constraint behaved on two different tasks.</p>
+  </article></main>
+  <footer><span>Trisymbiont Research Group · Trustworthy AI Lab · UCLA</span><a href="../index.html#work">Back to projects</a></footer>
+</body>
+</html>

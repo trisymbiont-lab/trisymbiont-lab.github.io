@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Knowing when a clinical agent should not answer · AI summary</title>
+  <meta name="description" content="How Sentinel uses an agent’s own work to decide when to answer a clinical database question.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="microblog.css">
+</head>
+<body>
+  <div class="top"><a href="../index.html"><img src="../images/logo-96.png" alt="" width="30" height="30">Trisymbiont Research Group</a></div>
+  <main><article>
+    <div class="label">AI summary</div>
+    <h1>When should a clinical data agent hold back?</h1>
+    <div class="meta">
+      <span class="credit">Research by Mincheol Daniel Song, with Joshua Ward, Jake Jung and Guang Cheng</span>
+      <time datetime="2026-12-02">December 2, 2026</time>
+    </div>
+    <p>A clinical database agent can write a perfectly valid SQL query and still answer the wrong question. Sentinel looks at the agent’s work as it happens, including the queries it writes and the results they return. It can decline an unanswerable question upfront, stop a run that looks likely to fail, or withhold its final answer.</p>
+    <p>On the EHRSQL benchmark, accuracy among delivered answers rose from 54% to 69%, while the share of questions answered fell from 84% to 55%. When the benchmark assigned a much higher cost to mistakes, the monitored system largely abstained. How often the agent should answer depends on what a wrong answer costs.</p>
+    <nav class="sources" aria-label="Read more">
+      <a href="https://arxiv.org/abs/2610.04156">Read the paper</a>
+    </nav>
+  </article></main>
+  <footer><span>Trisymbiont Research Group · Trustworthy AI Lab · UCLA</span><a href="../index.html#work">Back to projects</a></footer>
+</body>
+</html>

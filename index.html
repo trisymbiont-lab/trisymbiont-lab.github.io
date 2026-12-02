@@ -101,6 +101,7 @@ svg text{font:700 15px "Libre Franklin",sans-serif;paint-order:stroke;stroke:var
 .wl span{color:var(--soft)}
 .wl a.ai{--ai:color-mix(in srgb,var(--sym) 72%,var(--ink));color:var(--ai);border-color:var(--ai)}
 .wl a.ai:hover{background:var(--ai);color:var(--on-band)}
+.work .edited{font-size:13.5px;color:var(--soft);margin-top:8px}
 .mat{padding-top:4px}
 .mat .lbl{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:7px}
 .mat .lbl b{font-weight:600}
@@ -323,48 +324,62 @@ document.getElementById("ppl").innerHTML = people.map(p => `
    draft:true on a project, or "draft" as a link's third item, shows it in the private preview but hides it on the public site.
    Or, instead of stage, explore:"Fun result" / "Negative result" / "Mixed results" / "Ongoing" to list it under Explorations.
    pic: one of the drawings below, or img:"images/file.png" to use a real figure instead.
+   edited: "YYYY-MM-DD"; update when the listing or its notes, posts or summary on this site change.
    ai: "summaries/<name>.html" adds a soft-yellow "AI summary" link (short AI-written recap of points and direction).
    links: [label, url]; soon: grey label shown when nothing is linked yet. ---- */
 const STAGES = ["Idea","Pilot","Confirmed","Working paper","Published"];
 const DIRS = ["Causal logic models","Programmable neural systems","Symbolic agents","High-stakes reliability"];
 const projects = [
-  {t:"Knowing when a clinical agent should not answer", who:"Mincheol Daniel Song, with Joshua Ward, Jake Jung and Guang Cheng", stage:5, dir:[3], pic:"sql",
+  {t:"Knowing when a clinical agent should not answer", ai:"summaries/clinical-agent.html", who:"Mincheol Daniel Song, with Joshua Ward, Jake Jung and Guang Cheng", stage:5, dir:[3], pic:"sql",
+   edited:"2026-12-02",
    d:"A text-to-SQL agent answers questions by querying patient records. We estimate from the agent's own trajectory whether its answer is right, and let it hold back when it probably isn't. On EHRSQL, accuracy of the answers it gave rose from 54% to 69%.",
    links:[["Paper","https://arxiv.org/abs/2610.04156"]]},
-  {t:"Causal Neural Reasoning Networks", who:"Kevin O'Connor", stage:4, dir:[0], pic:"cnrn",
+  {t:"Causal Neural Reasoning Networks", ai:"summaries/cnrn.html", who:"Kevin O'Connor", stage:4, dir:[0], pic:"cnrn",
+   edited:"2026-12-02",
    d:"Differentiable logic networks that estimate individual treatment effects and expose the rules behind them. Evaluated on IHDP and ACIC 2018, with a full reproduction package.",
    links:[["Code","https://github.com/k-oconnor/CNRN"]], soon:"Paper soon"},
-  {t:"Proper scoring rules against LLM overconfidence", who:"Mohammad Askari", stage:4, dir:[3], pic:"calib",
+  {t:"Proper scoring rules against LLM overconfidence", ai:"summaries/llm-confidence-scoring.html", who:"Mohammad Askari", stage:4, dir:[3], pic:"calib",
+   edited:"2026-12-02",
    d:"Telling a model it will be scored by the log rule sharply cut overconfidence on MMLU and MMLU-Pro, at little cost in accuracy. The benefit did not carry over to open-ended factual QA.",
    links:[["Report","https://github.com/mhmdaskari/llm-confidence-scoring"]]},
   {t:"Certified contrast explanations", ai:"summaries/certified-contrasts.html", featured:true, who:"Kevin O'Connor", stage:4, dir:[0], pic:"cert",
+   edited:"2026-12-02",
    d:"Treatment-effect models built from sparse logic circuits plus a few symbolic refinements, with a certificate that proves which parts of a fitted model can be deleted without changing its estimated treatment effect anywhere in the input domain. Across 30 IHDP simulations the certificate removed a median 77.4% of base-circuit nodes with zero certified change to the effect. In the International Stroke Trial, the model estimated a 1.55-point aspirin risk reduction against a randomized estimate of 1.99 points.",
    links:[["Notes","notes/certified-contrasts.html"],["Code","https://github.com/trisymbiont-lab/certified-contrasts"]], soon:"Paper soon"},
-  {t:"Causal predicate invention", who:"Kevin O'Connor", explore:"Fun result", dir:[0], pic:"cpi",
+  {t:"Causal predicate invention", ai:"summaries/causal-predicate-invention.html", who:"Kevin O'Connor", explore:"Fun result", dir:[0], pic:"cpi",
+   edited:"2026-12-02",
    d:"When a compact logic model of a treatment effect misses something, search what it fails to explain for the missing building block, then add it to the model. On untouched synthetic seeds it recovered the withheld term in 10 of 10, with a 44-parameter model. The main line of this work continues as certified contrast explanations.",
    links:[]},
   {t:"WSPL: a Weight Space Programming Language", ai:"summaries/wspl.html", who:"Kevin O'Connor, Mohammad Askari and Mincheol Daniel Song", stage:3, dir:[1], pic:"wspl",
+   edited:"2026-12-02",
    d:"Weight-space programming needs a weight-space programming language. Instead of writing raw numbers, a model writes a short typed program and a compiler turns it into exact neural weights, so anyone can read what a network was meant to compute. In a simulated workcell, a small model trained to write task programs in it completed 210 of 224 missions on new scenes.",
    links:[["Blog post","blog/wspl.html"],["Sparks replications","blog/wspl-sparks.html"],["Code","https://github.com/k-oconnor/WSPL"]]},
-  {t:"Gravemind", who:"Kevin O'Connor", stage:2, dir:[1,0], img:"images/gravemind.jpg",
+  {t:"Gravemind", ai:"summaries/gravemind.html", who:"Kevin O'Connor", stage:2, dir:[1,0], img:"images/gravemind.jpg",
+   edited:"2026-12-02",
    d:"A 96.6M-parameter language model built from 1,536 small neural blocks, with learned sparse routing and repeated passes through a shared workspace. The goal is knowledge learned through experience, checked by intervention and composed into reasoning. In an earlier 9.84M version, two passes beat one and four at matched training.",
    links:[["Code","https://github.com/k-oconnor/Gravemind"]]},
-  {t:"Feature crystallization", who:"Kevin O'Connor and Ethan Young", explore:"Fun result", dir:[1], pic:"rule30",
+  {t:"Feature crystallization", ai:"summaries/feature-crystallization.html", who:"Kevin O'Connor and Ethan Young", explore:"Fun result", dir:[1], pic:"rule30",
+   edited:"2026-12-02",
    d:"An 11-parameter logic network learns the Rule 30 cellular automaton. We freeze every update, extract its circuit and certify the exact Boolean rule as it forms.",
    links:[["Code","https://github.com/k-oconnor/feature-crystalization"]]},
-  {t:"Attention-space programming", who:"Kevin O'Connor", explore:"Ongoing", dir:[1], pic:"asp",
+  {t:"Attention-space programming", ai:"summaries/attention-space-programming.html", who:"Kevin O'Connor", explore:"Ongoing", dir:[1], pic:"asp",
+   edited:"2026-12-02",
    d:"Explicit programs for what a transformer may attend to and remember: access rules, scoped interventions and memory that can be revoked. Checked on a frozen 135M-parameter model.",
    links:[["Code","https://github.com/k-oconnor/ASP"]]},
-  {t:"Linear temporal attention", who:"Kevin O'Connor", stage:4, dir:[1], pic:"rbl",
+  {t:"Linear temporal attention", ai:"summaries/linear-temporal-attention.html", who:"Kevin O'Connor", stage:4, dir:[1], pic:"rbl",
+   edited:"2026-12-02",
    d:"Attention heads typed by temporal-logic operator: each head is Yesterday, Since or Eventually, so its learned parameters say exactly where and how sharply it attends. Trained on 5 GB of Project Gutenberg text, a model built only from typed heads reached 6.81 bits per token, against 7.23 for a matched standard transformer. On early sepsis prediction it nearly matches a standard transformer (AUROC 0.723 against 0.728).",
    links:[], soon:"Paper soon"},
   {t:"Neural-to-logic transfer", ai:"summaries/tntst.html", who:"Kevin O'Connor", stage:3, dir:[1], pic:"ntst",
+   edited:"2026-12-02",
    d:"Distill a trained transformer into explicit temporal-logic programs, using only the transformer's own predictions as labels. From three teachers, the extracted programs recovered all eight target rules in 26 logic nodes, and made no errors on sequences longer than any seen in training, where the transformer itself was wrong 10.9% of the time. The student corrects its teacher. The logical atoms and grammar were supplied.",
    links:[["Notes","notes/tntst.html"],["Code","https://github.com/trisymbiont-lab/tntst"]], soon:"Paper soon"},
-  {t:"Causal Reasoning Agent", who:"Mohammad Askari and Kevin O'Connor, with Helen Yuan and Kevin Nam", stage:2, dir:[2], pic:"agent",
+  {t:"Causal Reasoning Agent", ai:"summaries/causal-reasoning-agent.html", who:"Mohammad Askari and Kevin O'Connor, with Helen Yuan and Kevin Nam", stage:2, dir:[2], pic:"agent",
+   edited:"2026-12-02",
    d:"An agent that works like a scientist with any LLM: hypothesise, instrument, run, analyse, revise. It plans with epistemic logic and keeps symbolic memory.",
    links:[["Code","https://github.com/k-oconnor/causal_reasoning_agent"]]},
-  {t:"Robots that keep what they learn", who:"Kevin O'Connor", explore:"Mixed results", dir:[2], pic:"robot",
+  {t:"Robots that keep what they learn", ai:"summaries/robots-that-keep-what-they-learn.html", who:"Kevin O'Connor", explore:"Mixed results", dir:[2], pic:"robot",
+   edited:"2026-12-02",
    d:"Robots acquire symbolic routines from demonstrations, verify them and keep them, with no neural network in high-level control. Early results are mixed and reported in full.",
    links:[], soon:"Write-up soon"}
 ];
@@ -424,10 +439,15 @@ const mat = p => p.explore ? `
     </div>`;
 const SHOW_DRAFTS = !/\.github\.io$/.test(location.hostname);
 const shown = p => SHOW_DRAFTS || !p.draft;
+const editDateFormat = new Intl.DateTimeFormat("en-US", {
+  year:"numeric", month:"short", day:"numeric", timeZone:"UTC"
+});
 const row = p => `
   <li${p.featured?' class="feat"':""}>${thumb(p)}
     <div>${p.featured?'<span class="chip">Featured paper</span>':""}<h3>${esc(p.t)}</h3><div class="who">${esc(p.who)}</div><p>${esc(p.d)}</p>
-      <div class="wl">${p.ai?`<a class="ai" href="${esc(p.ai)}">AI summary</a>`:""}${p.links.filter(([,,d])=>SHOW_DRAFTS||!d).map(([l,u,d])=>`<a href="${esc(u)}">${esc(l)}${d?" (draft)":""}</a>`).join("")}${p.soon?`<span>${esc(p.soon)}</span>`:""}</div></div>${mat(p)}
+      <div class="wl">${p.ai?`<a class="ai" href="${esc(p.ai)}">AI summary</a>`:""}${p.links.filter(([,,d])=>SHOW_DRAFTS||!d).map(([l,u,d])=>`<a href="${esc(u)}">${esc(l)}${d?" (draft)":""}</a>`).join("")}${p.soon?`<span>${esc(p.soon)}</span>`:""}</div>
+      ${p.edited?`<div class="edited">Last edited <time datetime="${esc(p.edited)}">${editDateFormat.format(new Date(p.edited))}</time></div>`:""}
+    </div>${mat(p)}
   </li>`;
 document.getElementById("wk").innerHTML = projects.filter(p => !p.explore && shown(p)).sort((a,b) => (b.featured?1:0) - (a.featured?1:0) || b.stage - a.stage).map(row).join("");
 document.getElementById("wx").innerHTML = projects.filter(p => p.explore && shown(p)).map(row).join("");
