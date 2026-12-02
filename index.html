@@ -14,7 +14,7 @@
    PICTURE the logo, large, on its own slate ground so it sits seamlessly in the page
    COLOUR fixed slate #28323b (the logo's ground) in every theme; cyan = neural, yellow = symbolic, coral = causal, orange band = progress and emphasis
    TYPE   Libre Franklin 800 display + Libre Franklin text
-   LAYOUT nav; title and lede left, logo right; pillars; four directions; orange principle band; people; projects; join; footer. Phone: title, logo, text */
+   LAYOUT nav; title and lede left, logo right; projects and explorations; OS tools; pillars; four directions; orange principle band; people; culture; join; footer. Phone: title, logo, text */
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#28323b;--panel:#222a32;--ink:#f3eee6;--soft:#aeb8c0;--rule:#3f4b56;--teal:#5cc3d6;--claret:#f2766b;--sym:#f7c94f;--band:#ee9d42;--on-band:#1f262d}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
@@ -136,10 +136,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
   <div class="wrap">
     <a class="mark" href="#top"><img src="images/logo-96.png" alt="">Trisymbiont Research Group</a>
     <div class="links">
-      <a href="#research">Research</a>
-      <a href="#people">People</a>
       <a href="#work">Projects</a>
       <a href="#os-tools">OS tools</a>
+      <a href="#research">Research</a>
+      <a href="#people">People</a>
       <a href="#culture">Culture</a>
       <a href="#join">Join</a>
     </div>
@@ -153,50 +153,13 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
       <p class="lede">We build machine intelligence in which neural learning, symbolic structure and causal knowledge depend on each other: networks that learn from data, programs that can be checked, and models that can say what happens under an intervention.</p>
       <p class="home soft">A student-led research group in the Trustworthy AI Lab at UCLA, advised by Professor Guang Cheng.</p>
       <div class="cta">
-        <a class="btn solid" href="#research">Our research</a>
+        <a class="btn solid" href="#work">View projects</a>
         <a class="btn" href="#people">Meet the team</a>
       </div>
     </div>
     <img class="logo" src="images/logo.png" width="640" height="640" alt="Trisymbiont Research Group logo: three rings in cyan, yellow and coral, bound together by a twisting orange band.">
   </div>
 </header>
-
-<section class="band" aria-labelledby="why">
-  <div class="wrap">
-    <h2 id="why">Each part covers what the others can't</h2>
-    <div class="pillars" id="pillars"></div>
-  </div>
-</section>
-
-<section class="band panel" id="research" aria-labelledby="rh">
-  <div class="wrap">
-    <h2 id="rh">Four research directions</h2>
-    <p class="soft" style="margin-top:-12px;margin-bottom:28px">The coloured rings on each card show which of the three parts it combines.</p>
-    <div class="dirs" id="dirs"></div>
-  </div>
-</section>
-
-<section class="band principle" aria-labelledby="ph">
-  <div class="wrap">
-    <div>
-      <h2 id="ph">Claims sized to evidence</h2>
-      <p style="margin-top:18px;opacity:.85">Systems that mix learning, logic and causality are easy to oversell. We hold our own work to the standard we would want from anyone else's.</p>
-    </div>
-    <div class="rules">
-      <div><b>Gates set in advance</b><span>Acceptance tests and stopping rules are fixed before results are seen.</span></div>
-      <div><b>Test data stays untouched</b><span>Held-out data is never used for search, selection or tuning.</span></div>
-      <div><b>Negative results reported</b><span>What failed is written up beside what worked, with the same detail.</span></div>
-      <div><b>Reproducible by default</b><span>Each result ships with the code, configuration and seeds that produce it.</span></div>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="people" aria-labelledby="peh">
-  <div class="wrap">
-    <h2 id="peh">People</h2>
-    <div class="people" id="ppl"></div>
-  </div>
-</section>
 
 <section class="band panel" id="work" aria-labelledby="wh">
   <div class="wrap">
@@ -241,6 +204,43 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 2
         </div>
       </li>
     </ul>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="why">
+  <div class="wrap">
+    <h2 id="why">Each part covers what the others can't</h2>
+    <div class="pillars" id="pillars"></div>
+  </div>
+</section>
+
+<section class="band panel" id="research" aria-labelledby="rh">
+  <div class="wrap">
+    <h2 id="rh">Four research directions</h2>
+    <p class="soft" style="margin-top:-12px;margin-bottom:28px">The coloured rings on each card show which of the three parts it combines.</p>
+    <div class="dirs" id="dirs"></div>
+  </div>
+</section>
+
+<section class="band principle" aria-labelledby="ph">
+  <div class="wrap">
+    <div>
+      <h2 id="ph">Claims sized to evidence</h2>
+      <p style="margin-top:18px;opacity:.85">Systems that mix learning, logic and causality are easy to oversell. We hold our own work to the standard we would want from anyone else's.</p>
+    </div>
+    <div class="rules">
+      <div><b>Gates set in advance</b><span>Acceptance tests and stopping rules are fixed before results are seen.</span></div>
+      <div><b>Test data stays untouched</b><span>Held-out data is never used for search, selection or tuning.</span></div>
+      <div><b>Negative results reported</b><span>What failed is written up beside what worked, with the same detail.</span></div>
+      <div><b>Reproducible by default</b><span>Each result ships with the code, configuration and seeds that produce it.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="people" aria-labelledby="peh">
+  <div class="wrap">
+    <h2 id="peh">People</h2>
+    <div class="people" id="ppl"></div>
   </div>
 </section>
 
