@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>When a learned circuit becomes a program · Trisymbiont Research Group</title>
+  <meta name="description" content="Feature crystallization follows small networks as they learn Rule 30, discover how to carry in binary addition, and build an interpreter for all 256 elementary cellular automata.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../summaries/microblog.css">
+  <style>
+    article { max-width: 780px; }
+    h2 { margin: 44px 0 12px; font: 800 clamp(23px, 4vw, 30px)/1.2 var(--sans); text-wrap: balance; }
+    h3 { margin: 28px 0 10px; font: 800 18px/1.3 var(--sans); }
+    .intro { font-size: 1.14em; }
+    .toc { margin: 22px 0 32px; padding: 12px 0; border-block: 1px solid var(--rule); }
+    .sources { margin: 16px 0 22px; }
+    .demo { display: inline-block; margin: 0 0 16px; padding: 8px 13px; border: 1px solid var(--teal); border-radius: 8px; font: 600 14px/1.5 var(--sans); }
+    code { font-size: .87em; overflow-wrap: anywhere; }
+    li { margin: 8px 0; }
+    figure { margin: 26px 0; }
+    figure img { display: block; width: 100%; height: auto; border-radius: 8px; }
+    figcaption { margin-top: 8px; color: var(--soft); font: 14px/1.55 var(--sans); }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; font: 14px/1.5 var(--sans); font-variant-numeric: tabular-nums; }
+    caption { text-align: left; font-weight: 600; margin-bottom: 4px; }
+    th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--rule); }
+  </style>
+</head>
+<body>
+  <header class="top"><a href="../index.html"><img src="../images/logo-96.png" alt="" width="30" height="30">Trisymbiont Research Group</a></header>
+  <main>
+    <article>
+      <header>
+        <div class="label">Feature crystallization</div>
+        <h1>When a learned circuit becomes a program</h1>
+        <p class="meta"><span class="credit">Research by Kevin O’Connor and Ethan Young</span><time datetime="2026-12-02">December 2, 2026</time></p>
+      </header>
+      <p class="intro">At update 509, an 11-parameter network still got one Rule 30 pattern wrong. At update 510, it could be certified correct for binary sequences of any finite length. Swapping a single learned weight between the saved checkpoints flipped the result in both directions. The network had arrived at the right way to remember its neighbors 231 updates earlier.</p>
+      <p>Freezing checkpoints lets us follow three things that an accuracy curve blends together. The network has to learn what to remember, figure out how to use it, and keep its decisions away from the threshold. The experiments trace those steps from a three-bit rule to an adder and a shared interpreter for all 256 elementary cellular automata.</p>
+      <nav class="toc sources" aria-label="Sections">
+        <a href="#rule-30">Rule 30</a>
+        <a href="#addition">Learning carry</a>
+        <a href="#interpreter">All 256 rules</a>
+        <a href="#grokking">Delayed generalization</a>
+      </nav>
+
+      <section aria-labelledby="rule-30">
+        <h2 id="rule-30">Rule 30 comes together one weight at a time</h2>
+        <p>Rule 30 updates each cell in a row of bits. Its new value is the left bit XOR the OR of the center and right bits. The model sees whole rows and gets one target bit per cell. It processes the row in both directions with a shared recurrent encoder, then predicts each output from the two recurrent states and the current bit. Training covers all 256 eight-cell rows, including every three-bit neighborhood.</p>
+        <ol>
+          <li><strong>Update 279.</strong> The encoder becomes an exact one-bit memory. For either incoming bit and every previous state between zero and one, it returns the incoming bit. The recurrent connection still has a nonzero weight. The gate saturates in a way that makes older history irrelevant on this domain.</li>
+          <li><strong>Updates 509 and 510.</strong> The last wrong neighborhood is <code>100</code>. One clause returns 1 and the other returns 0, so a single output weight controls the prediction. It moves from 0.499762 to 0.500807 and clears the 0.5 threshold. Transplanting this weight alone makes update 509 correct, and reverting it alone breaks update 510.</li>
+          <li><strong>Update 1,250.</strong> The smallest certified distance from the decision threshold grows from about 0.000807 at update 510 to 0.499842. At the same perturbation radius, 41 of 128 sampled directions preserve the earlier certificate, compared with 128 of 128 at the later checkpoint. That comparison measures the sampled directions.</li>
+        </ol>
+        <p>Hidden features can remain graded even when the final answer is exact. On <code>010</code>, one clause returns roughly 0.5 and its output weight is near 2. Rounding the clause before combining it would lose information about the computation. The certificate instead reasons over the stored weights in exact real arithmetic, checks the 18 interior and boundary cases, and verifies the final thresholded answer. Its scope is every finite nonempty binary row with zero boundaries.</p>
+        <p>The replay also shows a 16-parameter MLP independently certified at update 642. Both trajectories come from selected successful runs, and the update counts describe those runs.</p>
+        <a class="demo" href="feature-crystallization/weighted-dag.html">Open the Rule 30 circuit replay</a>
+        <p>Choose neighborhood <code>100</code> and compare updates 509, 510, and 1,250. <a href="https://github.com/k-oconnor/feature-crystalization/blob/c8bba0f01196d76526f50cde3d1d47acbf60608e/analysis/symbolic_distillation.py">Rule 30 certificate checker</a></p>
+      </section>
+
+      <section aria-labelledby="addition">
+        <h2 id="addition">An adder learns what a carry is</h2>
+        <p>Binary addition makes the memory problem different. At a position where the two input bits are both zero, the correct sum bit depends on whether an earlier position generated a carry. The models receive the operand bits from right to left and get supervision on the sum bits alone. A single scalar state passes from one position to the next.</p>
+        <p>For one trained logic model, states representing carry 0 lie between about 0.145 and 0.204. Carry 1 lies between 0.995 and 1. A trained MLP puts carry 0 much closer to zero. Both encodings can support the same algorithm. For every state in a certified interval, and for each possible pair of operand bits, the checker verifies the output bit and proves that the new state lands in the correct next interval. It checks initialization separately and includes overflow.</p>
+        <p>Two logic models and nine MLPs earned this inductive certificate at the reported final checkpoints, covering any finite operand length under the verifier’s arithmetic. Some other runs fit their short training examples perfectly and failed on long carry chains. In the replay, replacing the hidden state mid-addition lets you see what that memory does to the remaining sum. <a href="https://github.com/k-oconnor/feature-crystalization/blob/c8bba0f01196d76526f50cde3d1d47acbf60608e/runs/serial_addition/certificates.json">Adder certificates and checkpoint hashes</a></p>
+        <a class="demo" href="feature-crystallization/learned-adder.html">Open the learned-adder replay</a>
+      </section>
+
+      <section aria-labelledby="interpreter">
+        <h2 id="interpreter">One learned network interprets all 256 rules</h2>
+        <p>Every elementary cellular automaton rule can be given as eight bits, one for each neighborhood. A hand-programmed reference network implements this lookup with one clause per neighborhood. The learning experiment supplies the same eight rule bits as inputs and starts from random weights. Every rule appears during training, and the checks test new rows and row lengths.</p>
+        <p>One of four 99-weight logic runs succeeds, and all four 387-weight logic runs do. For the MLP, the counts are zero of four at 110 parameters and four of four at 422. In the successful 99-weight run, the team replayed each of the first 3,000 updates and traced three milestones.</p>
+        <ul>
+          <li><strong>546.</strong> The encoder starts copying the adjacent bit exactly, independently of older state.</li>
+          <li><strong>1,509.</strong> The full network first earns the arbitrary-row-length certificate for all 256 rules. For 85 positive rule-and-neighborhood cases, every individual weighted clause contributes less than or equal to 0.5, yet their sum clears the threshold.</li>
+          <li><strong>1,969.</strong> Each of the eight weighted clauses, thresholded on its own, now recognizes a particular neighborhood paired with its matching rule bit. The final checkpoint verifies these predicates with exact rational arithmetic. The learned clauses match the hand-programmed Boolean basis up to permutation, while their continuous activations differ.</li>
+        </ul>
+        <figure>
+          <img src="feature-crystallization/formation.png" width="2501" height="1628" alt="Training replay marking exact neighbor memory at update 546, the all-rule certificate at 1,509, and the last individual clause alignment at 1,969." loading="lazy">
+          <figcaption>Formation of the learned 99-weight interpreter over the first 3,000 updates. Whole-network correctness arrives before every clause has its final Boolean interpretation.</figcaption>
+        </figure>
+        <p>The last error at update 1,508 was Rule 150 on neighborhood <code>100</code>. The output moved from 0.496540 to 0.500233 at the next update. Fixing every case at the earlier checkpoint took changes to multiple decoder weights. Reverting any one of three specific weights in the later checkpoint brought that last error back. <a href="https://github.com/k-oconnor/feature-crystalization/blob/c8bba0f01196d76526f50cde3d1d47acbf60608e/runs/rule_interpreter_crystallization/mechanism.json">Interpreter replay and interventions</a></p>
+        <p>The certified guarantee applies to repeated evolution with binary thresholding between generations. On the finite test that fed back raw continuous outputs, update 2,000 made 46,662 bit errors. By update 100,000 the model made zero errors on that same test. <a href="https://github.com/k-oconnor/feature-crystalization/blob/c8bba0f01196d76526f50cde3d1d47acbf60608e/runs/learn_all_rules/logic_w8/certificate_seed1_step100000.json">Final decision certificate</a></p>
+        <a class="demo" href="feature-crystallization/universal-ca.html">Open the hand-programmed 256-rule explorer</a>
+      </section>
+
+      <section aria-labelledby="grokking">
+        <h2 id="grokking">Delayed generalization shows up in a separate experiment</h2>
+        <p>Grokking occurs when a model solves held-out cases long after it fits the training examples. A separate experiment tests for it in addition modulo 53. It uses bounded embeddings, a hidden layer whose bias is determined by its weights, and a free linear output head.</p>
+        <table>
+          <caption>First recorded perfect accuracy for three tied-bias runs</caption>
+          <thead><tr><th scope="col">Seed</th><th scope="col">Training update</th><th scope="col">Held-out update</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">2</th><td>1,400</td><td>21,300</td></tr>
+            <tr><th scope="row">3</th><td>1,100</td><td>14,700</td></tr>
+            <tr><th scope="row">4</th><td>1,300</td><td>20,600</td></tr>
+          </tbody>
+        </table>
+        <p>An independent verifier checked all 2,809 operand pairs at each first-perfect checkpoint. All three runs remained perfect at each recorded check through update 24,000 on this split. The result is for the tied hidden layer with a free output head. In a separate screen retaining the signed logical OR head, two runs fit the training set and finished at 5.96% and 3.29% held-out accuracy. <a href="https://github.com/k-oconnor/feature-crystalization/blob/c8bba0f01196d76526f50cde3d1d47acbf60608e/README.md#hidden-bias-tie-versus-activation">Modulo-53 comparisons and continuations</a></p>
+      </section>
+
+      <section aria-labelledby="next">
+        <h2 id="next">From carry to a register</h2>
+        <p>The next memory experiment gives a model a four-bit register to maintain across <code>ADD</code>, <code>HOLD</code>, and <code>RESET</code> instructions. The outputs reveal the register after each instruction, while the recurrent state remains unsupervised. The training programs cover all 288 valid register transitions. The open question is whether the model can compose those transitions reliably on long programs, such as a run of 1,024 increments. The accumulator is still in progress in this snapshot. <a href="https://github.com/k-oconnor/feature-crystalization/blob/c8bba0f01196d76526f50cde3d1d47acbf60608e/README.md#experiment-3-learning-a-programmable-accumulator-in-progress">Accumulator experiment</a></p>
+      </section>
+      <nav class="sources" aria-label="Read more">
+        <a href="https://github.com/k-oconnor/feature-crystalization/tree/c8bba0f01196d76526f50cde3d1d47acbf60608e">Source snapshot and reproduction instructions</a>
+        <a href="../summaries/feature-crystallization.html">AI summary</a>
+      </nav>
+    </article>
+  </main>
+  <footer><span>Trisymbiont Research Group · Trustworthy AI Lab · UCLA</span><a href="../index.html#explore">Back to explorations</a></footer>
+</body>
+</html>
